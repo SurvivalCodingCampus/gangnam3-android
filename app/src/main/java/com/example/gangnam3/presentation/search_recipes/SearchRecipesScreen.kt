@@ -2,6 +2,7 @@ package com.example.gangnam3.presentation.search_recipes
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -9,9 +10,9 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -21,6 +22,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -29,13 +31,14 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.example.gangnam3.data.model.Recipe
+import com.example.gangnam3.presentation.component.LoadErrorMessage
 import java.util.Locale
 
 private val PrimaryGreen = Color(0xFF129575)
 private val RatingBadgeBg = Color(0xFFFFE1B3)
 private val StarOrange = Color(0xFFFF9C00)
 private val GrayBorder = Color(0xFFD9D9D9)
-private val GrayText = Color(0xFFA9A9A9)
+private val GrayText = Color(0xFF666666)
 
 /**
  * 검색 화면과 ViewModel을 연결하는 라우트 컴포저블입니다.
@@ -48,13 +51,15 @@ private val GrayText = Color(0xFFA9A9A9)
  * @param onBackClick 호출 측에서 검색 화면을 닫도록 알리는 콜백입니다.
  * @param onFilterClick 호출 측에서 필터 바텀시트를 열도록 알리는 콜백입니다.
  * @param modifier 검색 화면의 바깥 배치를 조정하는 수정자입니다.
+ * @param onRecipeClick 검색 결과를 눌렀을 때 호출하는 콜백입니다.
  */
 @Composable
 fun SearchRecipesRoute(
     viewModel: SearchRecipesViewModel,
     onBackClick: () -> Unit,
     onFilterClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onRecipeClick: (Recipe) -> Unit = {}
 ) {
     // 화면이 백그라운드로 가면 불필요한 상태 수집을 멈추고, 다시 활성화되면 최신 상태를 받습니다.
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -65,7 +70,9 @@ fun SearchRecipesRoute(
         onQueryChange = viewModel::onQueryChange,
         onBackClick = onBackClick,
         onFilterClick = onFilterClick,
-        modifier = modifier
+        modifier = modifier,
+        onRecipeClick = onRecipeClick,
+        onRetry = viewModel::onRetry
     )
 }
 
@@ -75,10 +82,12 @@ fun SearchRecipesScreen(
     onQueryChange: (String) -> Unit,
     onBackClick: () -> Unit,
     onFilterClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onRecipeClick: (Recipe) -> Unit = {},
+    onRetry: () -> Unit = {}
 ) {
-    // 검색어가 비어 있지 않으면 최근 검색 안내 대신 결과 제목과 결과 수를 보여줍니다.
-    val hasQuery = state.query.isNotBlank()
+    // 검색어나 필터가 하나라도 있으면 전체 목록이 아니므로 결과 제목과 결과 수를 보여줍니다.
+    val hasCriteria = state.query.isNotBlank() || state.filter != FilterSearchState()
 
     // 이 컴포저블은 전달받은 상태를 표시하는 역할을 맡습니다.
     // 검색 결과 계산과 상태 갱신은 상위 ViewModel에 위임하고, 화면 이동 이벤트는 콜백으로 전달합니다.
@@ -88,6 +97,8 @@ fun SearchRecipesScreen(
             .background(Color.White)
             .statusBarsPadding()
             .navigationBarsPadding()
+            // 키보드가 결과 목록을 가리지 않게 합니다.
+            .imePadding()
             .padding(horizontal = 24.dp)
     ) {
         Spacer(modifier = Modifier.height(12.dp))
@@ -148,6 +159,10 @@ fun SearchRecipesScreen(
                 singleLine = true,
                 shape = RoundedCornerShape(10.dp),
                 colors = OutlinedTextFieldDefaults.colors(
+                    // 배경이 항상 흰색이므로 다크 모드에서도 글자를 어둡게 고정한다.
+                    focusedTextColor = Color(0xFF121212),
+                    unfocusedTextColor = Color(0xFF121212),
+                    cursorColor = PrimaryGreen,
                     unfocusedBorderColor = GrayBorder,
                     focusedBorderColor = PrimaryGreen
                 ),
@@ -175,20 +190,20 @@ fun SearchRecipesScreen(
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        // 검색어 입력 여부에 따라 결과 섹션 제목을 바꾸며, 검색 중일 때만 결과 개수를 표시합니다.
+        // 검색어·필터 적용 여부에 따라 결과 섹션 제목을 바꾸며, 조건이 있을 때만 결과 개수를 표시합니다.
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = if (hasQuery) "Search Result" else "Recent Search",
+                text = if (hasCriteria) "Search Result" else "All recipes",
                 fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = Color(0xFF121212)
             )
 
-            if (hasQuery) {
+            if (hasCriteria) {
                 Text(
                     text = "${state.filteredRecipes.size} results",
                     fontSize = 12.sp,
@@ -200,27 +215,31 @@ fun SearchRecipesScreen(
         Spacer(modifier = Modifier.height(16.dp))
 
         // 로딩 중에는 진행 표시를, 로딩이 끝나면 필터링된 레시피를 2열 그리드로 보여줍니다.
-        // 각 항목의 안정적인 고유 키로 recipe.id를 사용해 목록 갱신 시 항목 상태를 보존합니다.
-        if (state.isLoading) {
+        // 각 항목의 안정적인 고유 키로 recipe.sourceId를 사용해 목록 갱신 시 항목 상태를 보존합니다.
+        // 오류가 나도 이미 불러온 목록은 유지하고, 다시 시도할 수 있게 합니다.
+        if (state.errorMessage != null) {
+            LoadErrorMessage(state.errorMessage, onRetry, Modifier.fillMaxWidth())
+        }
+        if (state.isLoading && state.allRecipes.isEmpty()) {
             Box(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator(color = PrimaryGreen)
             }
-        // 오류 문구가 있으면 우선 표시하고, 없으면 빈 결과 안내를 표시한다.
-        } else if (state.errorMessage != null || state.filteredRecipes.isEmpty()) {
+        // 조건에 맞는 레시피가 없을 때의 안내입니다. 오류일 때는 위의 문구만 보여줍니다.
+        } else if (state.filteredRecipes.isEmpty() && state.errorMessage == null) {
             Box(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = state.errorMessage ?: "검색 결과가 없습니다.",
+                    text = "검색 결과가 없습니다.",
                     fontSize = 14.sp,
-                    color = if (state.errorMessage != null) Color.Red else GrayText
+                    color = GrayText
                 )
             }
-        } else {
+        } else if (state.filteredRecipes.isNotEmpty()) {
             LazyVerticalGrid(
                 columns = GridCells.Fixed(2),
                 horizontalArrangement = Arrangement.spacedBy(15.dp),
@@ -229,9 +248,9 @@ fun SearchRecipesScreen(
             ) {
                 items(
                     items = state.filteredRecipes,
-                    key = { it.id }
+                    key = { it.sourceId }
                 ) { recipe ->
-                    SearchGridRecipeCard(recipe = recipe)
+                    SearchGridRecipeCard(recipe = recipe, onClick = { onRecipeClick(recipe) })
                 }
             }
         }
@@ -241,6 +260,7 @@ fun SearchRecipesScreen(
 @Composable
 private fun SearchGridRecipeCard(
     recipe: Recipe,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     // 카드 한 장 안에 이미지, 어두운 그라데이션, 별점, 제목과 작성자 정보를 겹쳐 표시합니다.
@@ -249,6 +269,7 @@ private fun SearchGridRecipeCard(
             .fillMaxWidth()
             .aspectRatio(1f)
             .border(0.5.dp, Color(0xFFEEEEEE), RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick)
     ) {
         Surface(
             shape = RoundedCornerShape(12.dp),
@@ -256,14 +277,25 @@ private fun SearchGridRecipeCard(
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
                 // Coil이 이미지 URL을 비동기로 불러오며, 로딩 또는 실패 시 기본 갤러리 아이콘을 표시합니다.
-                AsyncImage(
-                    model = recipe.imageUrl,
-                    contentDescription = recipe.title,
-                    contentScale = ContentScale.Crop,
-                    placeholder = painterResource(android.R.drawable.ic_menu_gallery),
-                    error = painterResource(android.R.drawable.ic_menu_gallery),
-                    modifier = Modifier.fillMaxSize()
-                )
+                // 사진 주소가 없으면 그림 문자를 대신 보여준다.
+                if (recipe.imageUrl.isBlank() && recipe.emoji.isNotEmpty()) {
+                    Box(
+                        modifier = Modifier.fillMaxSize().background(Color(0xFFE5F2EF)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        // 장식이므로 TalkBack에서는 읽지 않는다.
+                        Text(recipe.emoji, fontSize = 56.sp, modifier = Modifier.clearAndSetSemantics { })
+                    }
+                } else {
+                    AsyncImage(
+                        model = recipe.imageUrl,
+                        contentDescription = recipe.title,
+                        contentScale = ContentScale.Crop,
+                        placeholder = painterResource(android.R.drawable.ic_menu_gallery),
+                        error = painterResource(android.R.drawable.ic_menu_gallery),
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
 
                 Box(
                     // 사진 위의 글자가 밝은 이미지에서도 읽히도록 아래쪽을 어둡게 덮습니다.

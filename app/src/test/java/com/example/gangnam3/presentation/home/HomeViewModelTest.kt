@@ -5,6 +5,8 @@ import com.example.gangnam3.data.repository.FakeRecipeRepository
 import com.example.gangnam3.data.repository.RecipeRepository
 import com.example.gangnam3.utils.MainDispatcherRule
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -78,12 +80,49 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun `카테고리는 데이터에서 만들고 사라진 선택은 전체로 되돌린다`() = runTest {
+        // 값을 바꾸면 DB 변경처럼 다시 전달되는 저장소
+        val source = MutableStateFlow(recipes)
+        val viewModel = HomeViewModel(object : RecipeRepository {
+            override suspend fun getSavedRecipes() = source.value
+            override fun observeRecipes() = source
+        })
+        assertEquals(listOf("All", "Italian", "Indian"), viewModel.state.value.categories)
+        viewModel.onSelectCategory("Indian")
+
+        source.value = recipes.take(1)
+
+        assertEquals("All", viewModel.state.value.selectedCategory)
+        assertEquals(listOf(1), viewModel.ids())
+    }
+
+    @Test
+    fun `실패해도 기존 목록을 유지하고 다시 시도하면 복구된다`() = runTest {
+        var fail = true
+        val viewModel = HomeViewModel(object : RecipeRepository {
+            override suspend fun getSavedRecipes() = recipes
+            override fun observeRecipes() = flow {
+                emit(recipes)
+                if (fail) error("DB 오류")
+            }
+        })
+        assertEquals(listOf(1, 2), viewModel.ids())
+        assertEquals("레시피를 불러오지 못했습니다.", viewModel.state.value.errorMessage)
+
+        fail = false
+        viewModel.onRetry()
+
+        assertEquals(null, viewModel.state.value.errorMessage)
+        assertFalse(viewModel.state.value.isLoading)
+    }
+
+    @Test
     fun `로드가 실패하면 로딩이 끝나고 오류 문구가 표시된다`() = runTest {
         val viewModel = HomeViewModel(object : RecipeRepository {
             override suspend fun getSavedRecipes(): List<Recipe> = error("네트워크 오류")
         })
 
         assertFalse(viewModel.state.value.isLoading)
-        assertEquals("네트워크 오류", viewModel.state.value.errorMessage)
+        assertEquals("레시피를 불러오지 못했습니다.", viewModel.state.value.errorMessage)
     }
 }
