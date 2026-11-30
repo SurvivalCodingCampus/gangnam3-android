@@ -24,7 +24,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.suwonsmartapp.recipeapp.ui.AppColors
 import com.suwonsmartapp.recipeapp.ui.AppIcons
-import com.suwonsmartapp.recipeapp.ui.TextStyles
+import com.suwonsmartapp.recipeapp.ui.AppTextStyles
 
 /**
  * "Or Sign in With" 구분선과 소셜 로그인 버튼 묶음.
@@ -53,7 +53,7 @@ fun SocialLoginSection(
             Text(
                 text = "Or Sign in With",
                 color = AppColors.gray4,
-                style = TextStyles.smallerTextSemiBold,
+                style = AppTextStyles.smallerTextSemiBold,
             )
             HorizontalDivider(
                 modifier = Modifier.width(50.dp),

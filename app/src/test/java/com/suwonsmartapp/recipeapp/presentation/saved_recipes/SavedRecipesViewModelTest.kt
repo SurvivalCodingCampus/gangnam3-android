@@ -51,16 +51,17 @@ class SavedRecipesViewModelTest {
         val viewModel = SavedRecipesViewModel(FakeRecipeRepository(recipes))
 
         // init 의 코루틴이 아직 실행되기 전
-        assertTrue(viewModel.uiState.value.recipes.isEmpty())
+        assertTrue(viewModel.state.value.recipes.isEmpty())
     }
 
     @Test
     fun `init 블록에서 레시피를 로드한다`() = runTest {
         val viewModel = SavedRecipesViewModel(FakeRecipeRepository(recipes))
 
+        // load -> launch 가 비동기로 돌아서 기다려주는 기능
         advanceUntilIdle()
 
-        val uiState = viewModel.uiState.value
+        val uiState = viewModel.state.value
         assertEquals(recipes, uiState.recipes)
         assertFalse(uiState.isLoading)
     }
@@ -69,19 +70,21 @@ class SavedRecipesViewModelTest {
     fun `레시피가 없으면 빈 목록이다`() = runTest {
         val viewModel = SavedRecipesViewModel(FakeRecipeRepository(emptyList()))
 
+        // load -> launch 가 비동기로 돌아서 기다려주는 기능
         advanceUntilIdle()
 
-        assertTrue(viewModel.uiState.value.recipes.isEmpty())
-        assertFalse(viewModel.uiState.value.isLoading)
+        assertTrue(viewModel.state.value.recipes.isEmpty())
+        assertFalse(viewModel.state.value.isLoading)
     }
 
     @Test
     fun `북마크를 해제하면 목록에서 제거된다`() = runTest {
         val viewModel = SavedRecipesViewModel(FakeRecipeRepository(recipes))
+        // load -> launch 가 비동기로 돌아서 기다려주는 기능
         advanceUntilIdle()
 
         viewModel.removeRecipe("2")
 
-        assertEquals(listOf("1", "3"), viewModel.uiState.value.recipes.map { it.id })
+        assertEquals(listOf("1", "3"), viewModel.state.value.recipes.map { it.id })
     }
 }

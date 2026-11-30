@@ -1,9 +1,16 @@
-package com.suwonsmartapp.recipeapp.data.data_source
+package com.suwonsmartapp.recipeapp.data.repository
 
+import com.suwonsmartapp.recipeapp.data.data_source.RecipeDto
+import com.suwonsmartapp.recipeapp.data.model.Recipe
+import com.suwonsmartapp.recipeapp.data.model.RecipeCategory
+import com.suwonsmartapp.recipeapp.data.model.UserSummary
+import kotlinx.coroutines.delay
 import org.json.JSONObject
+import kotlin.time.Duration.Companion.milliseconds
 
+// 서버 없이 mock JSON 데이터를 그대로 돌려주는 가짜 Repository
 // https://github.com/junsuk5/mock_json/blob/main/recipe/recipes.json
-class MockRecipeDataSource : RecipeDataSource {
+class FakeRecipeRepository : RecipeRepository {
 
     private val json = """
         {
@@ -281,13 +288,38 @@ class MockRecipeDataSource : RecipeDataSource {
         }
     """.trimIndent()
 
-    override suspend fun getRecipes(): List<RecipeDto> {
-        val array = JSONObject(json).getJSONArray("recipes")
-        return List(array.length()) { index ->
-            array.getJSONObject(index).toRecipeDto()
+    override suspend fun getRecipes(): List<Recipe> {
+        // 실제 서버 통신처럼 로딩 시간을 확인한다. viewModelScope.launch
+        delay(1500.milliseconds)
+
+        val recipes = JSONObject(json).getJSONArray("recipes")
+        return List(recipes.length()) { index ->
+            val recipe = recipes.getJSONObject(index)
+            val category = recipe.getString("category")
+
+            Recipe (
+                id = recipe.getInt("id").toString(),
+                title = recipe.getString("name"),
+                imageUrl = recipe.getString("image"),
+                videoUrl = "",
+                chef = UserSummary(
+                    id = "",
+                    name = recipe.getString("name"),
+                    profileImageUrl = "",
+                    location = "",
+                ),
+                category = RecipeCategory.entries.firstOrNull {
+                    it.name.equals(category, ignoreCase = true)
+                } ?: RecipeCategory.UNKNOWN,
+                reviewCount = 0,
+                cookingTimeMinutes = recipe.getString("time").removeSuffix("min").trim().toInt(),
+                createAt = 0L,
+                rating = recipe.getDouble("rating"),
+            )
         }
     }
 
+    // 다른 곳에서 call하는 경우가 없어서 private으로
     private fun JSONObject.toRecipeDto(): RecipeDto {
         return RecipeDto(
             id = if (has("id")) getInt("id") else null,

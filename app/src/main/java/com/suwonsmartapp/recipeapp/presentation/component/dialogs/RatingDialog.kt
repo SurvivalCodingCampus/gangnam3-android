@@ -30,7 +30,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.suwonsmartapp.recipeapp.presentation.component.buttons.SmallButton
 import com.suwonsmartapp.recipeapp.ui.AppColors
-import com.suwonsmartapp.recipeapp.ui.TextStyles
+import com.suwonsmartapp.recipeapp.ui.AppTextStyles
 
 @Composable
 fun RatingDialog(
@@ -59,7 +59,7 @@ fun RatingDialog(
             Text(
                 text = "Rate recipe",
                 color = AppColors.black2,
-                style = TextStyles.smallerTextRegular,
+                style = AppTextStyles.smallerTextRegular,
                 textAlign = TextAlign.Center,
             )
 

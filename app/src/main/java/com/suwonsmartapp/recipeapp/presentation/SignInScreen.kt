@@ -1,4 +1,4 @@
-package com.suwonsmartapp.recipeapp.presentation.component
+package com.suwonsmartapp.recipeapp.presentation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -33,7 +33,7 @@ import com.suwonsmartapp.recipeapp.presentation.component.auth.SocialLoginSectio
 import com.suwonsmartapp.recipeapp.presentation.component.buttons.BigButton
 import com.suwonsmartapp.recipeapp.presentation.component.inputs.InputField
 import com.suwonsmartapp.recipeapp.ui.AppColors
-import com.suwonsmartapp.recipeapp.ui.TextStyles
+import com.suwonsmartapp.recipeapp.ui.AppTextStyles
 
 @Composable
 fun SignInScreen(
@@ -69,12 +69,12 @@ fun SignInScreen(
         Text(
             text = "Hello,",
             color = AppColors.black1,
-            style = TextStyles.headerTextBold,
+            style = AppTextStyles.headerTextBold,
         )
         Text(
             text = "Welcome Back!",
             color = AppColors.black2,
-            style = TextStyles.largeTextRegular,
+            style = AppTextStyles.largeTextRegular,
         )
 
         Spacer(Modifier.height(57.dp))
@@ -112,7 +112,7 @@ fun SignInScreen(
         Text(
             text = "Forgot Password?",
             color = AppColors.secondary100,
-            style = TextStyles.smallerTextRegular,
+            style = AppTextStyles.smallerTextRegular,
             modifier = Modifier
                 .padding(start = 10.dp)
                 .clickable(onClick = onForgotPasswordClick),
@@ -141,12 +141,12 @@ fun SignInScreen(
             Text(
                 text = "Don't have an account? ",
                 color = AppColors.black1,
-                style = TextStyles.smallerTextSemiBold,
+                style = AppTextStyles.smallerTextSemiBold,
             )
             Text(
                 text = "Sign up",
                 color = AppColors.secondary100,
-                style = TextStyles.smallerTextSemiBold,
+                style = AppTextStyles.smallerTextSemiBold,
                 modifier = Modifier.clickable(onClick = onSignUpClick),
             )
         }

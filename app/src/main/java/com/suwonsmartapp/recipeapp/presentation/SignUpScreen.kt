@@ -1,4 +1,4 @@
-package com.suwonsmartapp.recipeapp.presentation.sign_up
+package com.suwonsmartapp.recipeapp.presentation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -45,7 +45,7 @@ import com.suwonsmartapp.recipeapp.presentation.component.auth.SocialLoginSectio
 import com.suwonsmartapp.recipeapp.presentation.component.buttons.BigButton
 import com.suwonsmartapp.recipeapp.presentation.component.inputs.InputField
 import com.suwonsmartapp.recipeapp.ui.AppColors
-import com.suwonsmartapp.recipeapp.ui.TextStyles
+import com.suwonsmartapp.recipeapp.ui.AppTextStyles
 
 @Composable
 fun SignUpScreen(
@@ -86,13 +86,13 @@ fun SignUpScreen(
         Text(
             text = "Create an account",
             color = AppColors.black1,
-            style = TextStyles.largeTextBold,
+            style = AppTextStyles.largeTextBold,
         )
         Spacer(Modifier.height(5.dp))
         Text(
             text = "Let's help you set up your account,\nit won't take long.",
             color = AppColors.black2,
-            style = TextStyles.smallerTextRegular,
+            style = AppTextStyles.smallerTextRegular,
         )
 
         Spacer(Modifier.height(20.dp))
@@ -179,12 +179,12 @@ fun SignUpScreen(
             Text(
                 text = "Already a member? ",
                 color = AppColors.black1,
-                style = TextStyles.smallerTextSemiBold,
+                style = AppTextStyles.smallerTextSemiBold,
             )
             Text(
                 text = "Sign In",
                 color = AppColors.secondary100,
-                style = TextStyles.smallerTextSemiBold,
+                style = AppTextStyles.smallerTextSemiBold,
                 modifier = Modifier.clickable(onClick = onSignInClick),
             )
         }
@@ -233,7 +233,7 @@ private fun TermsCheckbox(
         Text(
             text = "Accept terms & Condition",
             color = AppColors.secondary100,
-            style = TextStyles.smallerTextRegular,
+            style = AppTextStyles.smallerTextRegular,
         )
     }
 }

@@ -3,9 +3,8 @@ package com.suwonsmartapp.recipeapp
 import android.app.Application
 import com.suwonsmartapp.recipeapp.data.repository.CounterRepository
 import com.suwonsmartapp.recipeapp.data.repository.CounterRepositoryImpl
-import com.suwonsmartapp.recipeapp.data.data_source.MockRecipeDataSource
 import com.suwonsmartapp.recipeapp.data.repository.RecipeRepository
-import com.suwonsmartapp.recipeapp.data.repository.RecipeRepositoryImpl
+import com.suwonsmartapp.recipeapp.data.repository.FakeRecipeRepository
 
 class RecipeApplication : Application() {
     // 지연된 초기화
@@ -14,7 +13,7 @@ class RecipeApplication : Application() {
     }
 
     val recipeRepository: RecipeRepository by lazy {
-        RecipeRepositoryImpl(MockRecipeDataSource())
+        FakeRecipeRepository()
     }
 
     // 의존성 주입
