@@ -297,14 +297,14 @@ class FakeRecipeRepository : RecipeRepository {
             val recipe = recipes.getJSONObject(index)
             val category = recipe.getString("category")
 
-            Recipe (
+            Recipe(
                 id = recipe.getInt("id").toString(),
                 title = recipe.getString("name"),
                 imageUrl = recipe.getString("image"),
                 videoUrl = "",
                 chef = UserSummary(
                     id = "",
-                    name = recipe.getString("name"),
+                    name = recipe.getString("chef"),
                     profileImageUrl = "",
                     location = "",
                 ),
@@ -317,18 +317,5 @@ class FakeRecipeRepository : RecipeRepository {
                 rating = recipe.getDouble("rating"),
             )
         }
-    }
-
-    // 다른 곳에서 call하는 경우가 없어서 private으로
-    private fun JSONObject.toRecipeDto(): RecipeDto {
-        return RecipeDto(
-            id = if (has("id")) getInt("id") else null,
-            category = if (has("category")) getString("category") else null,
-            name = if (has("name")) getString("name") else null,
-            image = if (has("image")) getString("image") else null,
-            chef = if (has("chef")) getString("chef") else null,
-            time = if (has("time")) getString("time") else null,
-            rating = if (has("rating")) getDouble("rating") else null,
-        )
     }
 }

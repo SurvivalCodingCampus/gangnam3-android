@@ -32,7 +32,7 @@ fun SavedRecipesScreen(
         factory = SavedRecipesViewModel.Factory,
     ),
 ) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
+    val recipes by viewModel.recipes.collectAsStateWithLifecycle()
 
     Column(
         modifier = modifier
@@ -58,32 +58,21 @@ fun SavedRecipesScreen(
             )
         )
 
-        if (state.isLoading) {
-            // 뺑글
-            Box(
-                modifier = modifier
-                    .fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator()
-            }
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(20.dp),
-                contentPadding = PaddingValues(bottom = 20.dp), // 내부 콘텐츠 가장 아래에 스크롤 가능한 여백 주기
-            ) {
-                items(
-                    items = state.recipes,
-                    key = { it.id },
-                ) { recipe ->
-                    RecipeCard(
-                        recipe = recipe,
-                        isBookmarked = true,
-                        onBookmarkClick = {},
-                    )
-                }
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+            contentPadding = PaddingValues(bottom = 20.dp),
+        ) {
+            items(
+                items = recipes,
+                key = { it.id },
+            ) { recipe ->
+                RecipeCard(
+                    recipe = recipe,
+                    isBookmarked = true,
+                    onBookmarkClick = {},
+                )
             }
         }
     }
