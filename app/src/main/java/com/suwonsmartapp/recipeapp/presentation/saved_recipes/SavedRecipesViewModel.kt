@@ -9,11 +9,9 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.suwonsmartapp.recipeapp.RecipeApplication
 import com.suwonsmartapp.recipeapp.data.repository.RecipeRepository
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import com.suwonsmartapp.recipeapp.data.model.Recipe
 
 class SavedRecipesViewModel(
     private val repository: RecipeRepository,
@@ -43,6 +41,13 @@ class SavedRecipesViewModel(
                     isLoading = false,
                 )
             }
+        }
+    }
+
+    // 북마크 해제 : 저장 목록에서 제거
+    fun removeRecipe(recipeId: String) {
+        _state.update { state ->
+            state.copy(recipes = state.recipes.filterNot { it.id == recipeId })
         }
     }
 

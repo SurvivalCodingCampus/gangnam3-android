@@ -12,4 +12,5 @@ data class SearchRecipesState(
     val query: String = "",
     // 로딩 중인지 여부
     val isLoading: Boolean = false,
+    val filterSearchState: FilterSearchState = FilterSearchState()
 )

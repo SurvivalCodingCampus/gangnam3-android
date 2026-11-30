@@ -1,6 +1,5 @@
 package com.suwonsmartapp.recipeapp.data.repository
 
-import com.suwonsmartapp.recipeapp.data.data_source.RecipeDto
 import com.suwonsmartapp.recipeapp.data.model.Recipe
 import com.suwonsmartapp.recipeapp.data.model.RecipeCategory
 import com.suwonsmartapp.recipeapp.data.model.UserSummary

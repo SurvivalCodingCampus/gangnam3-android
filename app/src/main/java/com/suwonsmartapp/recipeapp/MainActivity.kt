@@ -5,14 +5,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import com.suwonsmartapp.recipeapp.presentation.SplashScreen
-import com.suwonsmartapp.recipeapp.presentation.component.examples.CounterScreen
-import com.suwonsmartapp.recipeapp.presentation.saved_recipes.SavedRecipesScreen
+import com.suwonsmartapp.recipeapp.presentation.search_recipes.SearchRecipesRoot
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -22,7 +16,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             // CounterScreen()
            // SplashScreen()
-            SavedRecipesScreen()
+            // SavedRecipesScreen()
+            SearchRecipesRoot()
         }
     }
 }
