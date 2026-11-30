@@ -32,7 +32,7 @@ fun SavedRecipesScreen(
         factory = SavedRecipesViewModel.Factory,
     ),
 ) {
-    val recipes by viewModel.recipes.collectAsStateWithLifecycle()
+    val state by viewModel.state.collectAsStateWithLifecycle()
 
     Column(
         modifier = modifier
@@ -58,21 +58,31 @@ fun SavedRecipesScreen(
             )
         )
 
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
-            contentPadding = PaddingValues(bottom = 20.dp),
-        ) {
-            items(
-                items = recipes,
-                key = { it.id },
-            ) { recipe ->
-                RecipeCard(
-                    recipe = recipe,
-                    isBookmarked = true,
-                    onBookmarkClick = {},
-                )
+        if (state.isLoading) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator()
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(20.dp),
+                contentPadding = PaddingValues(bottom = 20.dp),
+                ) {
+                items(
+                    items = state.recipes,
+                    key = { it.id },
+                ) { recipe ->
+                    RecipeCard(
+                        recipe = recipe,
+                        isBookmarked = true,
+                        onBookmarkClick = {},
+                    )
+                }
             }
         }
     }

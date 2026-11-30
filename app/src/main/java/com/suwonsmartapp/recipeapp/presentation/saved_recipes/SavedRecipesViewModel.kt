@@ -20,8 +20,8 @@ class SavedRecipesViewModel(
 ) : ViewModel() {
 
     // 상태 캡슐화 : 외부에는 읽기 전용 StateFlow 로 내보낸다
-    private val _recipes = MutableStateFlow<List<Recipe>>(emptyList())
-    val recipes = _recipes.asStateFlow()
+    private val _state = MutableStateFlow(SavedRecipesState())
+    val state = _state.asStateFlow()
 
     init {
         loadSaveRecipes()
@@ -29,7 +29,20 @@ class SavedRecipesViewModel(
 
     private fun loadSaveRecipes() {
         viewModelScope.launch {
-            _recipes.value = repository.getRecipes()
+            _state.update {
+                it.copy(
+                    isLoading = true,
+                )
+            }
+
+            val recipes = repository.getRecipes()
+
+            _state.update {
+                it.copy(
+                    recipes = recipes,
+                    isLoading = false,
+                )
+            }
         }
     }
 
