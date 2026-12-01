@@ -11,6 +11,8 @@ data class HomeUiState(
     val selectedCategory: FilterCategory = FilterCategory.ALL,
     // 화면에 들어오자마자 불러오므로 처음엔 Loading
     val result: HomeResult = HomeResult.Loading,
+    // 불러온 레시피는 전부 북마크된 상태 → 해제한 것만 저장
+    val unbookmarkedIds: Set<Long> = emptySet(),
 )
 
 // 레시피 목록 결과 (한 번에 하나의 상태만 가능)

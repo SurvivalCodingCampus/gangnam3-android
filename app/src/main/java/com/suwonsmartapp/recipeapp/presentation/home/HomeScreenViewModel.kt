@@ -28,9 +28,6 @@ class HomeScreenViewModel(
 ) : ViewModel() {
     private val _state = MutableStateFlow(HomeUiState())
     val state: StateFlow<HomeUiState> = _state.asStateFlow()
-    // 불러온 레시피는 전부 북마크된 상태 → 해제한 것만 저장
-    private val _unbookmarkedIds = MutableStateFlow<Set<Long>>(emptySet())
-    val unbookmarkedIds: StateFlow<Set<Long>> = _unbookmarkedIds.asStateFlow()
 
     init {
         observeCategory()
@@ -80,12 +77,15 @@ class HomeScreenViewModel(
     }
 
     fun onBookmarkClick(recipe: Recipe) {
-        _unbookmarkedIds.update { ids ->
-            if (recipe.id in ids) {
-                ids - recipe.id
-            } else {
-                ids + recipe.id
-            }
+        _state.update { state ->
+            val ids = state.unbookmarkedIds
+            state.copy(
+                unbookmarkedIds = if (recipe.id in ids) {
+                    ids - recipe.id
+                } else {
+                    ids + recipe.id
+                },
+            )
         }
     }
 

@@ -148,7 +148,7 @@ class HomeScreenViewModelTest {
         viewModel.onBookmarkClick(target)
 
         assertThat(viewModel.success().recipes).hasSize(3)
-        assertThat(viewModel.unbookmarkedIds.value).containsExactly(target.id)
+        assertThat(viewModel.state.value.unbookmarkedIds).containsExactly(target.id)
     }
 
     @Test
@@ -159,7 +159,7 @@ class HomeScreenViewModelTest {
         viewModel.onBookmarkClick(target)
         viewModel.onBookmarkClick(target)
 
-        assertThat(viewModel.unbookmarkedIds.value).isEmpty()
+        assertThat(viewModel.state.value.unbookmarkedIds).isEmpty()
     }
 
     @Test
@@ -171,7 +171,7 @@ class HomeScreenViewModelTest {
         viewModel.onSelectCategory(FilterCategory.CHINESE)
         advanceUntilIdle()
 
-        assertThat(viewModel.unbookmarkedIds.value).containsExactly(target.id)
+        assertThat(viewModel.state.value.unbookmarkedIds).containsExactly(target.id)
     }
 
     @Test

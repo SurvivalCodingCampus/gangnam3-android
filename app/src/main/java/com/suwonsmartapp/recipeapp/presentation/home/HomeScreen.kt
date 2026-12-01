@@ -59,11 +59,9 @@ fun HomeScreenRoot(
     viewModel: HomeScreenViewModel = viewModel(factory = HomeScreenViewModel.Factory),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val unbookmarkedIds by viewModel.unbookmarkedIds.collectAsStateWithLifecycle()
 
     HomeScreen(
         state = state,
-        unbookmarkedIds = unbookmarkedIds,
         onSearchClick = {},
         onFilterClick = {},
         onSelectCategory = { category -> viewModel.onSelectCategory(category) },
@@ -75,7 +73,6 @@ fun HomeScreenRoot(
 @Composable
 fun HomeScreen(
     state: HomeUiState,
-    unbookmarkedIds: Set<Long>,
     onSearchClick: () -> Unit,
     onFilterClick: () -> Unit,
     onSelectCategory: (FilterCategory) -> Unit,
@@ -206,7 +203,7 @@ fun HomeScreen(
 
                 is HomeResult.Success -> DishRow(
                     recipes = result.recipes,
-                    unbookmarkedIds = unbookmarkedIds,
+                    unbookmarkedIds = state.unbookmarkedIds,
                     onBookmarkClick = onBookmarkClick,
                 )
             }
@@ -315,17 +312,16 @@ private fun HomeScreenPreview() {
             )
         )
     }
-    var unbookmarkedIds by remember { mutableStateOf(setOf<Long>()) }
-
     HomeScreen(
         state = state,
-        unbookmarkedIds = unbookmarkedIds,
         onSearchClick = {},
         onFilterClick = {},
         onSelectCategory = { state = state.copy(selectedCategory = it) },
         onBookmarkClick = { recipe ->
-            val ids = unbookmarkedIds
-            unbookmarkedIds = if (recipe.id in ids) ids - recipe.id else ids + recipe.id
+            val ids = state.unbookmarkedIds
+            state = state.copy(
+                unbookmarkedIds = if (recipe.id in ids) ids - recipe.id else ids + recipe.id,
+            )
         },
     )
 }
@@ -335,7 +331,6 @@ private fun HomeScreenPreview() {
 private fun HomeScreenLoadingPreview() {
     HomeScreen(
         state = HomeUiState(user = previewUser, result = HomeResult.Loading),
-        unbookmarkedIds = emptySet(),
         onSearchClick = {},
         onFilterClick = {},
         onSelectCategory = {},
@@ -348,7 +343,6 @@ private fun HomeScreenLoadingPreview() {
 private fun HomeScreenErrorPreview() {
     HomeScreen(
         state = HomeUiState(user = previewUser, result = HomeResult.Error("서버 문제")),
-        unbookmarkedIds = emptySet(),
         onSearchClick = {},
         onFilterClick = {},
         onSelectCategory = {},
