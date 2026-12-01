@@ -19,12 +19,22 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.suwonsmartapp.recipeapp.recipe.domain.entities.Recipe
 
-// 썸네일 (배경, 별점, 제목/셰프) + 우측하단 슬롯
+// 썸네일 (배경, 별점) + 좌측하단 슬롯 + 우측하단 슬롯
 @Composable
 fun RecipeThumbnail(
     recipe: Recipe,
     modifier: Modifier = Modifier, // 카드 크기는 바깥에서 정함
     style: RecipeThumbnailStyle = RecipeThumbnailStyle.Large,
+    // 좌측하단에 넣을 내용 (기본은 제목/셰프, null이면 비움)
+    bottomStart: (@Composable () -> Unit)? = {
+        RecipeTitle(
+            name = recipe.name,
+            chef = recipe.chef,
+            titleStyle = style.titleStyle,
+            chefStyle = style.chefStyle,
+            chefColor = style.chefColor,
+        )
+    },
     bottomEnd: (@Composable () -> Unit)? = null, // 우측하단에 넣을 내용
 ) {
     Box(
@@ -53,21 +63,20 @@ fun RecipeThumbnail(
             textStyle = style.ratingTextStyle,
         )
 
-        // 좌측하단 제목, 유저
-        RecipeTitle(
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .fillMaxWidth(style.titleWidthFraction)
-                .padding(
-                    start = 10.dp,
-                    bottom = 10.dp,
-                ),
-            name = recipe.name,
-            chef = recipe.chef,
-            titleStyle = style.titleStyle,
-            chefStyle = style.chefStyle,
-            chefColor = style.chefColor,
-        )
+        // 좌측하단 슬롯 (넘겨준 게 있을 때만 그림)
+        if (bottomStart != null) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .fillMaxWidth(style.titleWidthFraction)
+                    .padding(
+                        start = 10.dp,
+                        bottom = 10.dp,
+                    ),
+            ) {
+                bottomStart()
+            }
+        }
 
         // 우측하단 슬롯 (넘겨준 게 있을 때만 그림)
         if (bottomEnd != null) {

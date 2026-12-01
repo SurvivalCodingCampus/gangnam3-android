@@ -18,6 +18,7 @@ import com.suwonsmartapp.recipeapp.core.extension.clearAndNavigate
 import com.suwonsmartapp.recipeapp.core.extension.replace
 import com.suwonsmartapp.recipeapp.core.presentation.main.MainScreen
 import com.suwonsmartapp.recipeapp.recipe.presentation.home.HomeScreenRoot
+import com.suwonsmartapp.recipeapp.recipe.presentation.recipe_detail.RecipeDetailScreenRoot
 import com.suwonsmartapp.recipeapp.recipe.presentation.saved_recipes.SavedRecipesScreenRoot
 
 @Composable
@@ -93,7 +94,10 @@ fun NavigationRoot(
                 )
             }
             entry<Route.RecipeDetail> { key ->
-                PlaceholderScreen("Recipe ${key.recipeId}")
+                RecipeDetailScreenRoot(
+                    recipeId = key.recipeId,
+                    onBackClick = { topLevelBackStack.removeLastOrNull() },
+                )
             }
         },
     )
