@@ -60,7 +60,7 @@ import com.suwonsmartapp.recipeapp.recipe.presentation.component.RecipeThumbnail
 import com.suwonsmartapp.recipeapp.recipe.presentation.component.RecipeTimeBookmark
 
 // 상세 화면 탭
-private enum class RecipeDetailTab(val label: String) {
+enum class RecipeDetailTab(val label: String) {
     Ingredient("Ingredient"),
     Procedure("Procedure"),
 }
@@ -87,6 +87,8 @@ fun RecipeDetailScreen(
     state: RecipeDetailState,
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
+    // 처음 열릴 탭 (프리뷰에서 Procedure 탭을 보려고 받음)
+    initialTab: RecipeDetailTab = RecipeDetailTab.Ingredient,
 ) {
     Column(
         modifier = modifier
@@ -138,15 +140,18 @@ fun RecipeDetailScreen(
                 )
             }
 
-            is RecipeDetailState.Success -> RecipeDetailContent(details = state.details)
+            is RecipeDetailState.Success -> RecipeDetailContent(details = state.details, initialTab = initialTab)
         }
     }
 }
 
 @Composable
-private fun RecipeDetailContent(details: RecipeDetails) {
+private fun RecipeDetailContent(
+    details: RecipeDetails,
+    initialTab: RecipeDetailTab,
+) {
     val recipe = details.recipe
-    var selectedTab by rememberSaveable { mutableStateOf(RecipeDetailTab.Ingredient) }
+    var selectedTab by rememberSaveable { mutableStateOf(initialTab) }
 
     Column {
         // 썸네일: 좌측하단은 비우고, 우측하단에 시간/북마크
@@ -393,9 +398,8 @@ private fun RecipeDetailScreenErrorPreview() {
     )
 }
 
-@Preview(showBackground = true, name = "Success")
-@Composable
-private fun RecipeDetailScreenSuccessPreview() {
+// 프리뷰용 샘플 데이터
+private fun previewRecipeDetails(): RecipeDetails {
     val names = listOf("Tomatos", "Cabbage", "Taco", "Slice Bread", "Green onion")
     val recipe = Recipe(
         id = 1,
@@ -425,14 +429,28 @@ private fun RecipeDetailScreenSuccessPreview() {
         Procedure(recipeId = recipe.id, step = index + 1, content = content)
     }
 
+    return RecipeDetails(
+        recipe = recipe,
+        ingredients = recipe.ingredients,
+        procedures = procedures,
+    )
+}
+
+@Preview(showBackground = true, name = "Success - Ingredient")
+@Composable
+private fun RecipeDetailScreenSuccessPreview() {
     RecipeDetailScreen(
-        state = RecipeDetailState.Success(
-            RecipeDetails(
-                recipe = recipe,
-                ingredients = recipe.ingredients,
-                procedures = procedures,
-            ),
-        ),
+        state = RecipeDetailState.Success(previewRecipeDetails()),
         onBackClick = {},
+    )
+}
+
+@Preview(showBackground = true, name = "Success - Procedure")
+@Composable
+private fun RecipeDetailScreenProcedurePreview() {
+    RecipeDetailScreen(
+        state = RecipeDetailState.Success(previewRecipeDetails()),
+        onBackClick = {},
+        initialTab = RecipeDetailTab.Procedure,
     )
 }
