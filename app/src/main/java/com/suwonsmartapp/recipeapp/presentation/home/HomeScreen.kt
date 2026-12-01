@@ -8,9 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -46,8 +43,6 @@ import coil3.compose.AsyncImage
 import com.suwonsmartapp.recipeapp.core.data.model.Recipe
 import com.suwonsmartapp.recipeapp.core.data.model.User
 import com.suwonsmartapp.recipeapp.presentation.component.input.SearchField
-import com.suwonsmartapp.recipeapp.presentation.component.navigation.BottomNavBar
-import com.suwonsmartapp.recipeapp.presentation.component.navigation.NavTab
 import com.suwonsmartapp.recipeapp.presentation.component.recipe.DishCard
 import com.suwonsmartapp.recipeapp.presentation.component.tab.Tabs
 import com.suwonsmartapp.recipeapp.presentation.model.FilterCategory
@@ -73,8 +68,6 @@ fun HomeScreenRoot(
         onFilterClick = {},
         onSelectCategory = { category -> viewModel.onSelectCategory(category) },
         onBookmarkClick = { recipe -> viewModel.onBookmarkClick(recipe) },
-        onTabClick = {},
-        onAddClick = {},
     )
 }
 
@@ -87,8 +80,6 @@ fun HomeScreen(
     onFilterClick: () -> Unit,
     onSelectCategory: (FilterCategory) -> Unit,
     onBookmarkClick: (Recipe) -> Unit,
-    onTabClick: (NavTab) -> Unit,
-    onAddClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -96,11 +87,9 @@ fun HomeScreen(
             .fillMaxSize()
             .background(AppColors.white),
     ) {
-        // 화면 내용 (시스템 하단바 여백은 네비바가 챙기므로 여기선 빼줌)
         Column(
             modifier = Modifier
                 .weight(1f)
-                .consumeWindowInsets(WindowInsets.navigationBars)
                 .safeDrawingPadding(),
         ) {
             // 헤더 (인사말 + 프로필)
@@ -222,13 +211,6 @@ fun HomeScreen(
                 )
             }
         }
-
-        // 하단 네비바 (홈 화면이라 HOME 선택)
-        BottomNavBar(
-            selectedTab = NavTab.HOME,
-            onTabClick = onTabClick,
-            onAddClick = onAddClick,
-        )
     }
 }
 
@@ -345,8 +327,6 @@ private fun HomeScreenPreview() {
             val ids = unbookmarkedIds
             unbookmarkedIds = if (recipe.id in ids) ids - recipe.id else ids + recipe.id
         },
-        onTabClick = {},
-        onAddClick = {},
     )
 }
 
@@ -360,8 +340,6 @@ private fun HomeScreenLoadingPreview() {
         onFilterClick = {},
         onSelectCategory = {},
         onBookmarkClick = {},
-        onTabClick = {},
-        onAddClick = {},
     )
 }
 
@@ -375,7 +353,5 @@ private fun HomeScreenErrorPreview() {
         onFilterClick = {},
         onSelectCategory = {},
         onBookmarkClick = {},
-        onTabClick = {},
-        onAddClick = {},
     )
 }
