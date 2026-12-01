@@ -11,14 +11,14 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.suwonsmartapp.recipeapp.auth.presentation.sign_in.SignInScreenRoot
+import com.suwonsmartapp.recipeapp.auth.presentation.sign_up.SignUpScreenRoot
+import com.suwonsmartapp.recipeapp.auth.presentation.splash.SplashScreenRoot
 import com.suwonsmartapp.recipeapp.core.extension.clearAndNavigate
 import com.suwonsmartapp.recipeapp.core.extension.replace
-import com.suwonsmartapp.recipeapp.presentation.home.HomeScreenRoot
-import com.suwonsmartapp.recipeapp.presentation.main.MainScreen
-import com.suwonsmartapp.recipeapp.presentation.saved_recipes.SavedRecipesScreenRoot
-import com.suwonsmartapp.recipeapp.presentation.sign_in.SignInScreenRoot
-import com.suwonsmartapp.recipeapp.presentation.sign_up.SignUpScreenRoot
-import com.suwonsmartapp.recipeapp.presentation.splash.SplashScreenRoot
+import com.suwonsmartapp.recipeapp.core.presentation.main.MainScreen
+import com.suwonsmartapp.recipeapp.recipe.presentation.home.HomeScreenRoot
+import com.suwonsmartapp.recipeapp.recipe.presentation.saved_recipes.SavedRecipesScreenRoot
 
 @Composable
 fun NavigationRoot(
