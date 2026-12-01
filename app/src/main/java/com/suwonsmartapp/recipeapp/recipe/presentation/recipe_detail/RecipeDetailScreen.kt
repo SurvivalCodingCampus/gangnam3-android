@@ -49,9 +49,12 @@ import com.suwonsmartapp.recipeapp.core.presentation.component.tab.Tabs
 import com.suwonsmartapp.recipeapp.core.presentation.theme.AppColors
 import com.suwonsmartapp.recipeapp.core.presentation.theme.AppTextStyles
 import com.suwonsmartapp.recipeapp.recipe.domain.entities.Ingredient
+import com.suwonsmartapp.recipeapp.recipe.domain.entities.Procedure
 import com.suwonsmartapp.recipeapp.recipe.domain.entities.Recipe
+import com.suwonsmartapp.recipeapp.recipe.domain.entities.RecipeDetails
 import com.suwonsmartapp.recipeapp.recipe.domain.entities.RecipeIngredient
 import com.suwonsmartapp.recipeapp.recipe.presentation.component.IngredientItem
+import com.suwonsmartapp.recipeapp.recipe.presentation.component.ProcedureItem
 import com.suwonsmartapp.recipeapp.recipe.presentation.component.RecipeThumbnail
 import com.suwonsmartapp.recipeapp.recipe.presentation.component.RecipeTimeBookmark
 
@@ -134,13 +137,14 @@ fun RecipeDetailScreen(
                 )
             }
 
-            is RecipeDetailState.Success -> RecipeDetailContent(recipe = state.recipe)
+            is RecipeDetailState.Success -> RecipeDetailContent(details = state.details)
         }
     }
 }
 
 @Composable
-private fun RecipeDetailContent(recipe: Recipe) {
+private fun RecipeDetailContent(details: RecipeDetails) {
+    val recipe = details.recipe
     var selectedTab by rememberSaveable { mutableStateOf(RecipeDetailTab.Ingredient) }
 
     Column {
@@ -210,17 +214,8 @@ private fun RecipeDetailContent(recipe: Recipe) {
         Spacer(modifier = Modifier.height(10.dp))
 
         when (selectedTab) {
-            RecipeDetailTab.Ingredient -> IngredientList(ingredients = recipe.ingredients)
-            RecipeDetailTab.Procedure -> Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = "준비 중",
-                    color = AppColors.gray3,
-                    style = AppTextStyles.normalTextRegular,
-                )
-            }
+            RecipeDetailTab.Ingredient -> IngredientList(ingredients = details.ingredients)
+            RecipeDetailTab.Procedure -> ProcedureList(procedures = details.procedures)
         }
     }
 }
@@ -274,34 +269,39 @@ private fun CreatorProfile(chef: String) {
     }
 }
 
+// 인분 + 개수 (Ingredient / Procedure 탭 공통)
+@Composable
+private fun ServeCountRow(countText: String) {
+    Row(
+        modifier = Modifier.padding(vertical = 3.5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            modifier = Modifier.size(17.dp),
+            imageVector = Icons.Outlined.RoomService,
+            contentDescription = "인분",
+            tint = AppColors.gray3,
+        )
+        Spacer(modifier = Modifier.width(5.dp))
+        // TODO: 인분 데이터가 없어서 고정값
+        Text(
+            text = "1 serve",
+            color = AppColors.gray3,
+            style = AppTextStyles.smallerTextRegular,
+        )
+        Spacer(modifier = Modifier.weight(1f))
+        Text(
+            text = countText,
+            color = AppColors.gray3,
+            style = AppTextStyles.smallerTextRegular,
+        )
+    }
+}
+
 @Composable
 private fun IngredientList(ingredients: List<RecipeIngredient>) {
     Column {
-        // 인분 + 재료 개수
-        Row(
-            modifier = Modifier.padding(vertical = 3.5.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                modifier = Modifier.size(17.dp),
-                imageVector = Icons.Outlined.RoomService,
-                contentDescription = "인분",
-                tint = AppColors.gray3,
-            )
-            Spacer(modifier = Modifier.width(5.dp))
-            // TODO: 인분 데이터가 없어서 고정값
-            Text(
-                text = "1 serve",
-                color = AppColors.gray3,
-                style = AppTextStyles.smallerTextRegular,
-            )
-            Spacer(modifier = Modifier.weight(1f))
-            Text(
-                text = "${ingredients.size} Items",
-                color = AppColors.gray3,
-                style = AppTextStyles.smallerTextRegular,
-            )
-        }
+        ServeCountRow(countText = "${ingredients.size} Items")
         Spacer(modifier = Modifier.height(20.dp))
 
         // 재료 목록 (여기만 스크롤)
@@ -317,6 +317,41 @@ private fun IngredientList(ingredients: List<RecipeIngredient>) {
                     recipeIngredient = recipeIngredient,
                     onClick = {},
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProcedureList(procedures: List<Procedure>) {
+    Column {
+        ServeCountRow(countText = "${procedures.size} Steps")
+        Spacer(modifier = Modifier.height(20.dp))
+
+        if (procedures.isEmpty()) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = "등록된 조리 순서가 없어요",
+                    color = AppColors.gray3,
+                    style = AppTextStyles.normalTextRegular,
+                )
+            }
+            return@Column
+        }
+
+        // 조리 순서 목록 (여기만 스크롤)
+        LazyColumn(
+            contentPadding = PaddingValues(bottom = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            items(
+                items = procedures,
+                key = { it.step },
+            ) { procedure ->
+                ProcedureItem(procedure = procedure)
             }
         }
     }
@@ -360,8 +395,22 @@ private fun RecipeDetailScreenSuccessPreview() {
         },
     )
 
+    val procedures = listOf(
+        "Lorem Ipsum tempor incididunt ut labore et dolore, in voluptate velit esse cillum dolore eu fugiat nulla pariatur?",
+        "Tempor incididunt ut labore et dolore, in voluptate velit esse cillum dolore eu fugiat nulla pariatur?",
+        "Lorem Ipsum tempor incididunt ut labore et dolore, in voluptate velit esse.",
+    ).mapIndexed { index, content ->
+        Procedure(recipeId = recipe.id, step = index + 1, content = content)
+    }
+
     RecipeDetailScreen(
-        state = RecipeDetailState.Success(recipe),
+        state = RecipeDetailState.Success(
+            RecipeDetails(
+                recipe = recipe,
+                ingredients = recipe.ingredients,
+                procedures = procedures,
+            ),
+        ),
         onBackClick = {},
     )
 }
