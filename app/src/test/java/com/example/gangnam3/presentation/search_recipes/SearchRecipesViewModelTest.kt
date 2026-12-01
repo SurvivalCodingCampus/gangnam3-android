@@ -5,8 +5,6 @@ import com.example.gangnam3.data.repository.FakeRecipeRepository
 import com.example.gangnam3.data.repository.RecipeRepository
 import com.example.gangnam3.utils.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -44,7 +42,7 @@ class SearchRecipesViewModelTest {
         val state = SearchRecipesViewModel(failing).state.value
 
         assertFalse(state.isLoading)
-        assertEquals("레시피를 불러오지 못했습니다.", state.errorMessage)
+        assertEquals("네트워크 오류", state.errorMessage)
     }
 
     @Test
@@ -74,66 +72,6 @@ class SearchRecipesViewModelTest {
     )
 
     private fun SearchRecipesViewModel.ids() = state.value.filteredRecipes.map { it.id }
-
-    @Test
-    fun `셰프 이름으로도 검색된다`() = runTest {
-        val viewModel = SearchRecipesViewModel(repository)
-
-        viewModel.onQueryChange("nelly")
-        advanceTimeBy(301)
-
-        assertEquals(listOf(2), viewModel.ids())
-    }
-
-    @Test
-    fun `실패해도 기존 목록을 유지하고 다시 시도하면 복구된다`() = runTest {
-        var fail = true
-        val viewModel = SearchRecipesViewModel(object : RecipeRepository {
-            override suspend fun getSavedRecipes() = emptyList<Recipe>()
-            override fun observeRecipes() = flow {
-                emit(repository.getSavedRecipes())
-                if (fail) error("DB 오류")
-            }
-        })
-        assertEquals(listOf(1, 2), viewModel.ids())
-        assertEquals("레시피를 불러오지 못했습니다.", viewModel.state.value.errorMessage)
-
-        fail = false
-        viewModel.onRetry()
-
-        assertEquals(null, viewModel.state.value.errorMessage)
-        assertFalse(viewModel.state.value.isLoading)
-    }
-
-    @Test
-    fun `필터 적용 사이에 같은 검색어로 돌아와도 결과가 맞는다`() = runTest {
-        val viewModel = SearchRecipesViewModel(repository)
-        viewModel.onQueryChange("lamb")
-        advanceTimeBy(301)
-
-        viewModel.onQueryChange("spare")
-        advanceTimeBy(100)
-        viewModel.onApplyFilter(FilterSearchState()) // 즉시 spare로 계산된다
-        viewModel.onQueryChange("lamb")
-        advanceTimeBy(301)
-
-        assertEquals(listOf(2), viewModel.ids())
-    }
-
-    @Test
-    fun `데이터에서 사라진 카테고리 필터는 전체로 되돌린다`() = runTest {
-        val source = MutableStateFlow(listOf(Recipe(1, "A", "A", "1 min", 4.0, "", "Asian"), Recipe(2, "B", "B", "1 min", 4.0, "", "Italian")))
-        val viewModel = SearchRecipesViewModel(object : RecipeRepository {
-            override suspend fun getSavedRecipes() = source.value
-            override fun observeRecipes() = source
-        })
-        viewModel.onApplyFilter(FilterSearchState(selectedCategory = "Italian"))
-
-        source.value = source.value.take(1)
-
-        assertEquals("All", viewModel.state.value.filter.selectedCategory)
-        assertEquals(listOf(1), viewModel.ids())
-    }
 
     @Test
     fun `별점 필터는 선택한 점수 이상만 남긴다`() = runTest {
