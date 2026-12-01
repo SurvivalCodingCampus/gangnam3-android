@@ -9,4 +9,13 @@ interface BookmarkDataSource {
     suspend fun getBookmarkedRecipes(
         category: String? = null,
     ): Response<RecipesResponseDto>
+
+    // GET /bookmarks/ids → 북마크한 레시피 id 목록
+    suspend fun getBookmarkIds(): Response<List<Long>>
+
+    // POST /bookmarks/{recipeId}
+    suspend fun addBookmark(recipeId: Long): Response<Unit>
+
+    // DELETE /bookmarks/{recipeId}
+    suspend fun removeBookmark(recipeId: Long): Response<Unit>
 }

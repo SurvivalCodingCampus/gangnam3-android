@@ -1,6 +1,7 @@
 package com.suwonsmartapp.recipeapp.recipe.data.repositories
 
 import com.suwonsmartapp.recipeapp.core.network.NetworkError
+import com.suwonsmartapp.recipeapp.core.network.Response
 import com.suwonsmartapp.recipeapp.core.network.Result
 import com.suwonsmartapp.recipeapp.recipe.data.datasources.BookmarkDataSource
 import com.suwonsmartapp.recipeapp.recipe.data.mappers.toModel
@@ -18,19 +19,45 @@ class BookmarkRepositoryImpl(
 ) : BookmarkRepository {
     override suspend fun getBookmarkedRecipes(
         category: String?,
-    ): Result<List<Recipe>, NetworkError> {
-        try {
+    ): Result<List<Recipe>, NetworkError> = safeCall(
+        request = {
             delay(1.seconds)
-            val response = dataSource.getBookmarkedRecipes(category = category)
+            dataSource.getBookmarkedRecipes(category = category)
+        },
+        transform = { body -> body.recipes.map { it.toModel() } },
+    )
+
+    override suspend fun getBookmarkIds(): Result<Set<Long>, NetworkError> = safeCall(
+        request = { dataSource.getBookmarkIds() },
+        transform = { body -> body.toSet() },
+    )
+
+    override suspend fun addBookmark(recipeId: Long): Result<Unit, NetworkError> = safeCall(
+        request = { dataSource.addBookmark(recipeId) },
+        transform = {},
+    )
+
+    override suspend fun removeBookmark(recipeId: Long): Result<Unit, NetworkError> = safeCall(
+        request = { dataSource.removeBookmark(recipeId) },
+        transform = {},
+    )
+
+    // 상태 코드 확인 + 예외를 NetworkError로 바꾸는 공통 처리
+    private suspend fun <T, R> safeCall(
+        request: suspend () -> Response<T>,
+        transform: (T) -> R,
+    ): Result<R, NetworkError> {
+        try {
+            val response = request()
 
             when {
                 response.statusCode.isServerError() -> return Result.Error(NetworkError.SERVER_ERR)
                 response.statusCode.isClientError() -> return Result.Error(NetworkError.CLIENT_ERR)
             }
 
-            val recipesDto = response.body ?: return Result.Error(NetworkError.NULL_DATA_ERR)
+            val body = response.body ?: return Result.Error(NetworkError.NULL_DATA_ERR)
 
-            return Result.Success(recipesDto.recipes.map { it.toModel() })
+            return Result.Success(transform(body))
         } catch (_: SerializationException) {
             return Result.Error(NetworkError.PARSE_ERR)
         } catch (_: SocketException) {

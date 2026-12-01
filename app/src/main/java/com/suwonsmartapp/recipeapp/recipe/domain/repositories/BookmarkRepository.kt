@@ -9,4 +9,11 @@ interface BookmarkRepository {
     suspend fun getBookmarkedRecipes(
         category: String? = null,
     ): Result<List<Recipe>, NetworkError>
+
+    // 북마크한 레시피 id 목록
+    suspend fun getBookmarkIds(): Result<Set<Long>, NetworkError>
+
+    suspend fun addBookmark(recipeId: Long): Result<Unit, NetworkError>
+
+    suspend fun removeBookmark(recipeId: Long): Result<Unit, NetworkError>
 }

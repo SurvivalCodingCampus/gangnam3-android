@@ -119,7 +119,11 @@ class FakeBookmarkDataSource(
             ]
         }
     """.trimIndent(),
+    // 서버에 저장된 북마크 id (추가/삭제하면 바뀜)
+    initialBookmarkIds: Set<Long> = setOf(1L, 3L, 5L),
 ) : BookmarkDataSource {
+    private val bookmarkIds = initialBookmarkIds.toMutableSet()
+
     override suspend fun getBookmarkedRecipes(
         category: String?,
     ): Response<RecipesResponseDto> {
@@ -129,14 +133,38 @@ class FakeBookmarkDataSource(
 
         val response = Json.decodeFromString<RecipesResponseDto>(bookmarksJson)
 
-        // 서버가 카테고리로 걸러서 내려주는 것처럼 흉내
+        // 북마크 해제된 레시피는 빼고, 카테고리로 걸러서 내려주는 것처럼 흉내
         val filteredRecipes = response.recipes.filter { recipe ->
-            category == null || recipe.category.equals(category, ignoreCase = true)
+            recipe.id != null && recipe.id in bookmarkIds &&
+                (category == null || recipe.category.equals(category, ignoreCase = true))
         }
 
         return Response(
             statusCode = statusCode,
             body = response.copy(recipes = filteredRecipes),
         )
+    }
+
+    override suspend fun getBookmarkIds(): Response<List<Long>> {
+        if (!statusCode.isSuccess()) {
+            return Response(statusCode = statusCode, body = null)
+        }
+        return Response(statusCode = statusCode, body = bookmarkIds.toList())
+    }
+
+    override suspend fun addBookmark(recipeId: Long): Response<Unit> {
+        if (!statusCode.isSuccess()) {
+            return Response(statusCode = statusCode, body = null)
+        }
+        bookmarkIds += recipeId
+        return Response(statusCode = statusCode, body = Unit)
+    }
+
+    override suspend fun removeBookmark(recipeId: Long): Response<Unit> {
+        if (!statusCode.isSuccess()) {
+            return Response(statusCode = statusCode, body = null)
+        }
+        bookmarkIds -= recipeId
+        return Response(statusCode = statusCode, body = Unit)
     }
 }
