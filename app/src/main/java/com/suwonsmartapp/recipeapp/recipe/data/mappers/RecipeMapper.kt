@@ -38,6 +38,10 @@ fun RecipeDto.toModel(): Recipe = Recipe(
     time = time.orEmpty(),
     rating = rating ?: 0.0,
     ingredients = ingredients.map { it.toModel() },
+    reviewCount = reviewCount ?: 0,
+    serve = serve ?: 0,
+    chefImage = chefImage.orEmpty(),
+    chefLocation = chefLocation.orEmpty(),
 )
 
 fun Recipe.toDto(): RecipeDto = RecipeDto(
@@ -49,4 +53,8 @@ fun Recipe.toDto(): RecipeDto = RecipeDto(
     time = time,
     rating = rating,
     ingredients = ingredients.map { it.toDto() },
+    reviewCount = reviewCount,
+    serve = serve,
+    chefImage = chefImage,
+    chefLocation = chefLocation,
 )

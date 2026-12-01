@@ -12,4 +12,8 @@ data class RecipeDto(
     val time: String? = null,
     val rating: Double? = null,
     val ingredients: List<RecipeIngredientDto> = listOf(),
+    val reviewCount: Int? = null,
+    val serve: Int? = null,
+    val chefImage: String? = null,
+    val chefLocation: String? = null,
 )

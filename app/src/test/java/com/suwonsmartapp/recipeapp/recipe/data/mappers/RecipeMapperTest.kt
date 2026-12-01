@@ -26,6 +26,10 @@ class RecipeMapperTest {
                 amount = 500,
             ),
         ),
+        reviewCount = 13000,
+        serve = 1,
+        chefImage = "https://example.com/john.jpg",
+        chefLocation = "Lagos, Nigeria",
     )
 
     @Test
@@ -44,6 +48,10 @@ class RecipeMapperTest {
                     amount = 500,
                 ),
             ),
+            reviewCount = 13000,
+            serve = 1,
+            chefImage = "https://example.com/john.jpg",
+            chefLocation = "Lagos, Nigeria",
         )
 
         assertThat(dto.toModel()).isEqualTo(recipe)
@@ -78,6 +86,10 @@ class RecipeMapperTest {
         assertThat(dto.category).isEqualTo("Indian")
         assertThat(dto.chef).isEqualTo("Chef John")
         assertThat(dto.rating).isEqualTo(4.0)
+        assertThat(dto.reviewCount).isEqualTo(13000)
+        assertThat(dto.serve).isEqualTo(1)
+        assertThat(dto.chefImage).isEqualTo("https://example.com/john.jpg")
+        assertThat(dto.chefLocation).isEqualTo("Lagos, Nigeria")
         assertThat(dto.ingredients!!.first().ingredient!!.name).isEqualTo("Pork")
         assertThat(dto.ingredients!!.first().amount).isEqualTo(500)
     }

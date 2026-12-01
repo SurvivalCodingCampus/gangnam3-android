@@ -9,4 +9,8 @@ data class Recipe(
     val time: String,
     val rating: Double,
     val ingredients: List<RecipeIngredient>,
+    val reviewCount: Int = 0,
+    val serve: Int = 0,
+    val chefImage: String = "",
+    val chefLocation: String = "",
 )

@@ -18,6 +18,10 @@ class FakeRecipeDataSource(
                     "chef": "Chef John",
                     "time": "20 min",
                     "rating": 4.0,
+                    "reviewCount": 13000,
+                    "serve": 1,
+                    "chefImage": "https://randomuser.me/api/portraits/men/32.jpg",
+                    "chefLocation": "Lagos, Nigeria",
                     "ingredients": [
                         {
                             "ingredient": {
@@ -61,6 +65,10 @@ class FakeRecipeDataSource(
                     "chef": "Mark Kelvin",
                     "time": "20 min",
                     "rating": 4.0,
+                    "reviewCount": 2400,
+                    "serve": 2,
+                    "chefImage": "https://randomuser.me/api/portraits/men/45.jpg",
+                    "chefLocation": "London, UK",
                     "ingredients": [
                         {
                             "ingredient": {
@@ -104,6 +112,10 @@ class FakeRecipeDataSource(
                     "chef": "Spicy Nelly",
                     "time": "20 min",
                     "rating": 4.0,
+                    "reviewCount": 860,
+                    "serve": 1,
+                    "chefImage": "https://randomuser.me/api/portraits/women/44.jpg",
+                    "chefLocation": "Bali, Indonesia",
                     "ingredients": [
                         {
                             "ingredient": {
@@ -139,6 +151,10 @@ class FakeRecipeDataSource(
                     "chef": "Kim Dahee",
                     "time": "30 min",
                     "rating": 5.0,
+                    "reviewCount": 5200,
+                    "serve": 2,
+                    "chefImage": "https://randomuser.me/api/portraits/women/68.jpg",
+                    "chefLocation": "Seoul, Korea",
                     "ingredients": []
                 },
                 {
@@ -149,6 +165,10 @@ class FakeRecipeDataSource(
                     "chef": "Alice Johnson",
                     "time": "25 min",
                     "rating": 4.5,
+                    "reviewCount": 1500,
+                    "serve": 2,
+                    "chefImage": "https://randomuser.me/api/portraits/women/21.jpg",
+                    "chefLocation": "New York, USA",
                     "ingredients": [
                         {
                             "ingredient": {
@@ -176,6 +196,10 @@ class FakeRecipeDataSource(
                     "chef": "Gordon Ramsay",
                     "time": "45 min",
                     "rating": 5.0,
+                    "reviewCount": 32000,
+                    "serve": 4,
+                    "chefImage": "https://randomuser.me/api/portraits/men/75.jpg",
+                    "chefLocation": "London, UK",
                     "ingredients": [
                         {
                             "ingredient": {
@@ -203,6 +227,10 @@ class FakeRecipeDataSource(
                     "chef": "Mario Batali",
                     "time": "15 min",
                     "rating": 4.3,
+                    "reviewCount": 7800,
+                    "serve": 2,
+                    "chefImage": "https://randomuser.me/api/portraits/men/11.jpg",
+                    "chefLocation": "Naples, Italy",
                     "ingredients": [
                         {
                             "ingredient": {
@@ -222,6 +250,10 @@ class FakeRecipeDataSource(
                     "chef": "Jiro Ono",
                     "time": "60 min",
                     "rating": 4.8,
+                    "reviewCount": 21000,
+                    "serve": 1,
+                    "chefImage": "https://randomuser.me/api/portraits/men/86.jpg",
+                    "chefLocation": "Tokyo, Japan",
                     "ingredients": [
                         {
                             "ingredient": {
@@ -249,6 +281,10 @@ class FakeRecipeDataSource(
                     "chef": "Julia Child",
                     "time": "40 min",
                     "rating": 4.6,
+                    "reviewCount": 950,
+                    "serve": 4,
+                    "chefImage": "https://randomuser.me/api/portraits/women/90.jpg",
+                    "chefLocation": "Paris, France",
                     "ingredients": [
                         {
                             "ingredient": {
@@ -268,6 +304,10 @@ class FakeRecipeDataSource(
                     "chef": "Paul Hollywood",
                     "time": "30 min",
                     "rating": 4.9,
+                    "reviewCount": 4300,
+                    "serve": 6,
+                    "chefImage": "https://randomuser.me/api/portraits/men/52.jpg",
+                    "chefLocation": "London, UK",
                     "ingredients": [
                         {
                             "ingredient": {

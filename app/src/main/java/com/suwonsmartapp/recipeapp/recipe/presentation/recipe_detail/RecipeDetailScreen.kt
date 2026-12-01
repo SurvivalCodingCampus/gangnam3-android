@@ -1,6 +1,5 @@
 package com.suwonsmartapp.recipeapp.recipe.presentation.recipe_detail
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -35,12 +34,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil3.compose.AsyncImage
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.suwonsmartapp.recipeapp.R
 import com.suwonsmartapp.recipeapp.core.presentation.component.button.AppButton
@@ -178,9 +179,8 @@ private fun RecipeDetailContent(details: RecipeDetails) {
                 overflow = TextOverflow.Ellipsis,
             )
             Spacer(modifier = Modifier.weight(1f))
-            // TODO: 리뷰 수 데이터가 없어서 고정값
             Text(
-                text = "(13k Reviews)",
+                text = "(${formatReviewCount(recipe.reviewCount)} Reviews)",
                 color = AppColors.gray3,
                 style = AppTextStyles.smallTextRegular,
             )
@@ -188,7 +188,11 @@ private fun RecipeDetailContent(details: RecipeDetails) {
         Spacer(modifier = Modifier.height(10.dp))
 
         // 셰프 정보 + 팔로우
-        CreatorProfile(chef = recipe.chef)
+        CreatorProfile(
+            chef = recipe.chef,
+            chefImage = recipe.chefImage,
+            chefLocation = recipe.chefLocation,
+        )
         Spacer(modifier = Modifier.height(10.dp))
 
         // Ingredient / Procedure 탭
@@ -214,25 +218,32 @@ private fun RecipeDetailContent(details: RecipeDetails) {
         Spacer(modifier = Modifier.height(10.dp))
 
         when (selectedTab) {
-            RecipeDetailTab.Ingredient -> IngredientList(ingredients = details.ingredients)
-            RecipeDetailTab.Procedure -> ProcedureList(procedures = details.procedures)
+            RecipeDetailTab.Ingredient -> IngredientList(serve = recipe.serve, ingredients = details.ingredients)
+            RecipeDetailTab.Procedure -> ProcedureList(serve = recipe.serve, procedures = details.procedures)
         }
     }
 }
 
 @Composable
-private fun CreatorProfile(chef: String) {
+private fun CreatorProfile(
+    chef: String,
+    chefImage: String,
+    chefLocation: String,
+) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // TODO: 셰프 프로필 사진/위치 데이터가 없어서 고정값
-        Image(
+        // 셰프 프로필 사진 (로딩 중/실패하면 기본 아바타)
+        AsyncImage(
             modifier = Modifier
                 .size(40.dp)
                 .clip(CircleShape),
-            painter = painterResource(id = R.drawable.profile_avatar),
+            model = chefImage,
             contentDescription = chef,
+            contentScale = ContentScale.Crop,
+            placeholder = painterResource(id = R.drawable.profile_avatar),
+            error = painterResource(id = R.drawable.profile_avatar),
         )
         Spacer(modifier = Modifier.width(10.dp))
 
@@ -251,7 +262,7 @@ private fun CreatorProfile(chef: String) {
                 )
                 Spacer(modifier = Modifier.width(1.dp))
                 Text(
-                    text = "Lagos, Nigeria",
+                    text = chefLocation,
                     color = AppColors.gray3,
                     style = AppTextStyles.smallerTextRegular,
                 )
@@ -269,9 +280,17 @@ private fun CreatorProfile(chef: String) {
     }
 }
 
+// 13000 → "13k", 1500 → "1.5k", 860 → "860"
+private fun formatReviewCount(count: Int): String {
+    if (count < 1000) return count.toString()
+    val thousands = count / 1000
+    val hundreds = count % 1000 / 100
+    return if (hundreds == 0) "${thousands}k" else "$thousands.${hundreds}k"
+}
+
 // 인분 + 개수 (Ingredient / Procedure 탭 공통)
 @Composable
-private fun ServeCountRow(countText: String) {
+private fun ServeCountRow(serve: Int, countText: String) {
     Row(
         modifier = Modifier.padding(vertical = 3.5.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -283,9 +302,8 @@ private fun ServeCountRow(countText: String) {
             tint = AppColors.gray3,
         )
         Spacer(modifier = Modifier.width(5.dp))
-        // TODO: 인분 데이터가 없어서 고정값
         Text(
-            text = "1 serve",
+            text = "$serve serve",
             color = AppColors.gray3,
             style = AppTextStyles.smallerTextRegular,
         )
@@ -299,9 +317,9 @@ private fun ServeCountRow(countText: String) {
 }
 
 @Composable
-private fun IngredientList(ingredients: List<RecipeIngredient>) {
+private fun IngredientList(serve: Int, ingredients: List<RecipeIngredient>) {
     Column {
-        ServeCountRow(countText = "${ingredients.size} Items")
+        ServeCountRow(serve = serve, countText = "${ingredients.size} Items")
         Spacer(modifier = Modifier.height(20.dp))
 
         // 재료 목록 (여기만 스크롤)
@@ -323,9 +341,9 @@ private fun IngredientList(ingredients: List<RecipeIngredient>) {
 }
 
 @Composable
-private fun ProcedureList(procedures: List<Procedure>) {
+private fun ProcedureList(serve: Int, procedures: List<Procedure>) {
     Column {
-        ServeCountRow(countText = "${procedures.size} Steps")
+        ServeCountRow(serve = serve, countText = "${procedures.size} Steps")
         Spacer(modifier = Modifier.height(20.dp))
 
         if (procedures.isEmpty()) {
@@ -387,6 +405,10 @@ private fun RecipeDetailScreenSuccessPreview() {
         chef = "Laura wilson",
         time = "20 min",
         rating = 4.0,
+        reviewCount = 13000,
+        serve = 1,
+        chefImage = "",
+        chefLocation = "Lagos, Nigeria",
         ingredients = names.mapIndexed { index, name ->
             RecipeIngredient(
                 ingredient = Ingredient(id = index.toLong() + 1, name = name, image = ""),

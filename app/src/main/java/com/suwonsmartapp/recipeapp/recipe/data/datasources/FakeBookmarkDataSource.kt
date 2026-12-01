@@ -19,6 +19,10 @@ class FakeBookmarkDataSource(
                     "chef": "Chef John",
                     "time": "20 min",
                     "rating": 4.0,
+                    "reviewCount": 13000,
+                    "serve": 1,
+                    "chefImage": "https://randomuser.me/api/portraits/men/32.jpg",
+                    "chefLocation": "Lagos, Nigeria",
                     "ingredients": [
                         {
                             "ingredient": {
@@ -62,6 +66,10 @@ class FakeBookmarkDataSource(
                     "chef": "Spicy Nelly",
                     "time": "20 min",
                     "rating": 4.0,
+                    "reviewCount": 860,
+                    "serve": 1,
+                    "chefImage": "https://randomuser.me/api/portraits/women/44.jpg",
+                    "chefLocation": "Bali, Indonesia",
                     "ingredients": [
                         {
                             "ingredient": {
@@ -97,6 +105,10 @@ class FakeBookmarkDataSource(
                     "chef": "Alice Johnson",
                     "time": "25 min",
                     "rating": 4.5,
+                    "reviewCount": 1500,
+                    "serve": 2,
+                    "chefImage": "https://randomuser.me/api/portraits/women/21.jpg",
+                    "chefLocation": "New York, USA",
                     "ingredients": [
                         {
                             "ingredient": {
