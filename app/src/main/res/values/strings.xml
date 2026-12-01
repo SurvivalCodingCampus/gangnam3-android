@@ -50,4 +50,6 @@
     <string name="home_category_asian">Asian</string>
     <string name="home_category_chinese">Chinese</string>
     <string name="home_recipe_minutes">%1$d Mins</string>
+    <string name="main_tab_notification">Notification</string>
+    <string name="main_tab_profile">Profile</string>
 </resources>

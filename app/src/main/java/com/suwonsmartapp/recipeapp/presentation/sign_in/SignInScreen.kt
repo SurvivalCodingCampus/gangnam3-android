@@ -41,6 +41,7 @@ fun SignInScreen(
     onPasswordChange: (String) -> Unit,
     modifier: Modifier = Modifier,
     onSignUpClick: () -> Unit = {},
+    onSignInClick: () -> Unit = {},
 ) {
     // 화면 진입 시 초기 포커스 일괄 해제 : 회색 배경 방지
     val focusManager = LocalFocusManager.current
@@ -98,8 +99,9 @@ fun SignInScreen(
 
         BigButton(
             text = "Sign In",
-            enable = email.isNotBlank() && password.isNotBlank()
-        ) { }
+            enable = email.isNotBlank() && password.isNotBlank(),
+            onClick = onSignInClick,
+        )
 
         Spacer(Modifier.size(20.dp))
 
