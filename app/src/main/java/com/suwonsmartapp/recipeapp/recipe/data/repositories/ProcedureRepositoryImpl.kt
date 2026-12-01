@@ -13,7 +13,6 @@ class ProcedureRepositoryImpl(
 ) : ProcedureRepository {
     override suspend fun getProcedures(recipeId: Long): Result<List<Procedure>, NetworkError> = safeCall(
         request = { dataSource.getProcedures(recipeId) },
-        // 서버 순서를 믿지 않고 step 순으로 정렬
-        transform = { body -> body.procedures.map { it.toModel() }.sortedBy { it.step } },
+        transform = { body -> body.procedures.map { it.toModel() } },
     )
 }
