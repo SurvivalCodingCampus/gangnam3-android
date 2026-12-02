@@ -38,7 +38,7 @@ enum class BottomNavigationItem(
     HOME("Home", R.drawable.home),
     SAVED_RECIPES("Saved recipes", R.drawable.active, isActiveIcon = true),
     NOTIFICATIONS("Notifications", R.drawable.notification),
-    PROFILE("Profile", R.drawable.profile),
+    PROFILE("Profile", R.drawable.icon_profile),
 }
 
 @Composable

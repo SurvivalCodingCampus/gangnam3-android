@@ -45,6 +45,7 @@ fun BigButtonPreview() {
 fun BigButton(
     text: String,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     onClick: () -> Unit = {},
 ) {
     // Pressed -> Disable colour; tap-up or cancel -> Default colour.
@@ -55,11 +56,12 @@ fun BigButton(
         modifier = modifier
             .fillMaxWidth()
             .background(
-                color = if (isPressed) AppColors.gray4 else AppColors.primary100,
+                color = if (!enabled || isPressed) AppColors.gray4 else AppColors.primary100,
                 shape = RoundedCornerShape(10.dp),
             )
             .clickable(
                 interactionSource = interactionSource,
+                enabled = enabled,
                 onClick = onClick,
             )
             .padding(
