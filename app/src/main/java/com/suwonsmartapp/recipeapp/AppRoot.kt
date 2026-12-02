@@ -18,6 +18,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -25,6 +26,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -140,6 +142,8 @@ fun AppRoot(repository: RoomRecipeRepository = rememberRoomRepository()) {
     // 조리 모드(전체화면 스텝 뷰어) — 인덱스 포함 상태는 호출자 소유.
     var cookingRecipeId by rememberSaveable { mutableStateOf<String?>(null) }
     var cookingStep by rememberSaveable { mutableIntStateOf(0) }
+    // 상세나 다른 탭에 다녀와도 목록의 스크롤 위치를 유지한다.
+    val screenStates = rememberSaveableStateHolder()
 
     // 홈·검색 ViewModel이 Room 데이터를 구독하도록 어댑터를 넣어 만든다. 회전해도 유지된다.
     val practiceFactory = remember(repository) {
@@ -185,6 +189,11 @@ fun AppRoot(repository: RoomRecipeRepository = rememberRoomRepository()) {
                 // id만 저장하고 실제 레시피는 최신 목록에서 찾는다. DB 변경이 바로 반영된다.
                 val recipe = selectedRecipeId?.let { id -> loaded.firstOrNull { it.id == id } }
                 val cooking = cookingRecipeId?.let { id -> loaded.firstOrNull { it.id == id } }
+                // 목록에 없는 id가 남으면 하단 탭이 숨고 뒤로가기가 헛돌므로 지운다.
+                LaunchedEffect(loaded, selectedRecipeId, cookingRecipeId) {
+                    if (recipe == null) selectedRecipeId = null
+                    if (cooking == null) cookingRecipeId = null
+                }
                 // 조리 모드가 덮는 동안 뒤 화면은 TalkBack 탐색에서 제외한다(상태 보존을 위해 컴포지션은 유지).
                 Box(
                     if (cooking != null) Modifier.fillMaxSize().clearAndSetSemantics { }
@@ -199,25 +208,31 @@ fun AppRoot(repository: RoomRecipeRepository = rememberRoomRepository()) {
                             onShare = { shareRecipe(context, recipe) },
                             onStartCooking = { cookingRecipeId = recipe.id; cookingStep = 0 }
                         )
-                        searching -> SearchRecipesRoot(
-                            onBackClick = { showSearch = false },
-                            viewModel = viewModel(factory = practiceFactory),
-                            onRecipeClick = { selectedRecipeId = it.sourceId }
-                        )
-                        selectedTab == Tab.Home -> HomeRoot(
-                            onSearchClick = { showSearch = true },
-                            viewModel = viewModel(factory = practiceFactory),
-                            onRecipeClick = { selectedRecipeId = it.sourceId },
-                            // 저장 실패 처리가 있는 기존 경로로 DB에 기록한다.
-                            onToggleBookmark = { toggleBookmark(it.sourceId) }
-                        )
-                        selectedTab == Tab.Saved -> SavedScreen(
-                            recipes = loaded,
-                            bookmarks = bookmarks,
-                            onToggleBookmark = toggleBookmark,
-                            onClearAll = { launchWrite { repository.clearBookmarks() } },
-                            onOpenRecipe = { selectedRecipeId = it }
-                        )
+                        searching -> screenStates.SaveableStateProvider("search") {
+                            SearchRecipesRoot(
+                                onBackClick = { showSearch = false },
+                                viewModel = viewModel(factory = practiceFactory),
+                                onRecipeClick = { selectedRecipeId = it.sourceId }
+                            )
+                        }
+                        selectedTab == Tab.Home -> screenStates.SaveableStateProvider("home") {
+                            HomeRoot(
+                                onSearchClick = { showSearch = true },
+                                viewModel = viewModel(factory = practiceFactory),
+                                onRecipeClick = { selectedRecipeId = it.sourceId },
+                                // 저장 실패 처리가 있는 기존 경로로 DB에 기록한다.
+                                onToggleBookmark = { toggleBookmark(it.sourceId) }
+                            )
+                        }
+                        selectedTab == Tab.Saved -> screenStates.SaveableStateProvider("saved") {
+                            SavedScreen(
+                                recipes = loaded,
+                                bookmarks = bookmarks,
+                                onToggleBookmark = toggleBookmark,
+                                onClearAll = { launchWrite { repository.clearBookmarks() } },
+                                onOpenRecipe = { selectedRecipeId = it }
+                            )
+                        }
                         else -> PlaceholderScreen(
                             title = if (selectedTab == Tab.Notification) {
                                 stringResource(R.string.app_placeholder_notifications)

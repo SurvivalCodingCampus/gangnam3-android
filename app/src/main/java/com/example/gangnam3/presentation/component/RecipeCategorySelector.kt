@@ -3,7 +3,7 @@ package com.example.gangnam3.presentation.component
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -14,6 +14,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -53,13 +56,13 @@ fun RecipeCategorySelector(
             // 별도 상태 없이 전달받은 값과 비교해 선택 여부를 계산한다.
             val isSelected = category == selectedCategory
             Surface(
-                // 색상뿐 아니라 접근성 트리에도 선택 상태를 알려 TalkBack이 현재 카테고리를 읽게 한다.
+                // selected를 전달해야 TalkBack이 선택 여부를 읽는다.
                 selected = isSelected,
                 onClick = { onSelectCategory(category) },
                 shape = RoundedCornerShape(10.dp),
                 color = if (isSelected) CategoryGreen else Color.Transparent,
                 contentColor = if (isSelected) Color.White else CategoryGreen,
-                modifier = Modifier.height(31.dp)
+                modifier = Modifier.heightIn(min = 31.dp).semantics { role = Role.RadioButton }
             ) {
                 Box(
                     contentAlignment = Alignment.Center,
@@ -68,6 +71,7 @@ fun RecipeCategorySelector(
                     Text(
                         text = category,
                         fontSize = 11.sp,
+                        lineHeight = 16.sp,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1
                     )

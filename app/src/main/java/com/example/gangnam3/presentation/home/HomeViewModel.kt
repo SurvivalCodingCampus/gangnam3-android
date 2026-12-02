@@ -9,6 +9,7 @@ import com.example.gangnam3.data.datasource.MockRecipeDataSource
 import com.example.gangnam3.data.model.Recipe
 import com.example.gangnam3.data.repository.RecipeRepository
 import com.example.gangnam3.data.repository.RecipeRepositoryImpl
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -28,6 +29,9 @@ class HomeViewModel(
     private val _state = MutableStateFlow(HomeState())
     val state: StateFlow<HomeState> = _state.asStateFlow()
 
+    // 현재 구독. 다시 시도할 때 취소하고 새로 시작한다.
+    private var loadJob: Job? = null
+
     // ViewModel이 만들어지면 바로 목록을 불러온다.
     init {
         loadRecipes()
@@ -35,16 +39,18 @@ class HomeViewModel(
 
     /** 목록을 구독한다. 저장소의 내용이 바뀌면 현재 카테고리를 적용해 다시 표시한다. */
     private fun loadRecipes() {
+        // 이전 구독이 남아 있으면 정리해 중복 수집을 막는다.
+        loadJob?.cancel()
         // ViewModel이 사라지면 자동으로 취소되는 코루틴
-        viewModelScope.launch {
+        loadJob = viewModelScope.launch {
             _state.update { it.copy(isLoading = true, errorMessage = null) }
             recipeRepository.observeRecipes()
                 // catch는 코루틴 취소를 오류로 처리하지 않는다.
-                .catch { e ->
-                    _state.update {
-                        it.copy(
+                .catch {
+                    _state.update { current ->
+                        current.copy(
                             isLoading = false,
-                            errorMessage = e.message ?: "레시피를 불러오지 못했습니다."
+                            errorMessage = "레시피를 불러오지 못했습니다."
                         )
                     }
                 }
@@ -67,6 +73,9 @@ class HomeViewModel(
                 }
         }
     }
+
+    /** 불러오기에 실패했을 때 다시 구독한다. */
+    fun onRetry() = loadRecipes()
 
     /** 선택한 카테고리를 저장하고 원본 목록에서 다시 걸러낸다. */
     fun onSelectCategory(category: String) {

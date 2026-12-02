@@ -2,13 +2,14 @@ package com.suwonsmartapp.recipeapp.data
 
 import android.content.Context
 import androidx.room.Room
-import org.json.JSONArray
-import org.json.JSONObject
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.withContext
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
 
 /**
  * 로컬(Room) 저장소 구현 — 저장소 인터페이스(RecipeRepository) 뒤 격리.
@@ -20,7 +21,10 @@ class RoomRecipeRepository(private val db: RecipeDatabase) : RecipeRepository {
     constructor(context: Context) : this(database(context))
 
     /** DB 엔티티를 화면용 Recipe로 바꿔 내보내는 Flow. */
-    val recipeFlow = db.recipeDao().observeRecipes().map { entities -> entities.map(Companion::toDomain) }
+    val recipeFlow = db.recipeDao().observeRecipes()
+        .map { entities -> entities.map(Companion::toDomain) }
+        // JSON 변환이 메인 스레드를 막지 않게 한다.
+        .flowOn(Dispatchers.Default)
     /** 북마크한 레시피 id 목록 Flow. */
     val bookmarkFlow = db.recipeDao().observeBookmarks()
 

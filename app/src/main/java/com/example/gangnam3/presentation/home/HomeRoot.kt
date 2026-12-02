@@ -39,6 +39,7 @@ fun HomeRoot(
         },
         onSearchClick = onSearchClick,
         modifier = modifier,
-        onRecipeClick = onRecipeClick
+        onRecipeClick = onRecipeClick,
+        onRetry = viewModel::onRetry
     )
 }
