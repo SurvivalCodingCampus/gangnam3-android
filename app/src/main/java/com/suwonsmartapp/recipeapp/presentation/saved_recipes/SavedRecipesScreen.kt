@@ -24,13 +24,12 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.suwonsmartapp.recipeapp.presentation.component.cards.RecipeCard
 import com.suwonsmartapp.recipeapp.ui.AppColors
 import com.suwonsmartapp.recipeapp.ui.AppTextStyles
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun SavedRecipesScreen(
     modifier: Modifier = Modifier,
-    viewModel: SavedRecipesViewModel = viewModel(
-        factory = SavedRecipesViewModel.Factory,
-    ),
+    viewModel: SavedRecipesViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 

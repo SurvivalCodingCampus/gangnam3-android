@@ -63,18 +63,4 @@ class SavedRecipesViewModel(
             state.copy(recipes = state.recipes.filterNot { it.id == recipeId })
         }
     }
-
-    companion object {
-        val Factory: ViewModelProvider.Factory = viewModelFactory {
-            initializer {
-                val getSavedRecipesUseCase: GetSavedRecipesUseCase = (
-                        this[APPLICATION_KEY] as RecipeApplication
-                        ).getSavedRecipesUseCase
-
-                SavedRecipesViewModel(
-                    getSavedRecipesUseCase = getSavedRecipesUseCase
-                )
-            }
-        }
-    }
 }

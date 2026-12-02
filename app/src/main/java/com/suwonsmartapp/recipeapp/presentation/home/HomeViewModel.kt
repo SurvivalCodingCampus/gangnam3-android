@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class HomeViewModel(
+class HomeViewModel constructor(
     private val recipeRepository: RecipeRepository,
 ) : ViewModel() {
 
