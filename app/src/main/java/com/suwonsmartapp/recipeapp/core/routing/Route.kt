@@ -13,4 +13,19 @@ sealed interface Route : NavKey {
 
     @Serializable
     data object SignUp : Route
+
+    @Serializable
+    data object Main : Route
+
+    @Serializable
+    data object Home: Route
+
+    @Serializable
+    data object SavedRecipes : Route
+
+    @Serializable
+    data object Notification : Route
+
+    @Serializable
+    data object Profile : Route
 }

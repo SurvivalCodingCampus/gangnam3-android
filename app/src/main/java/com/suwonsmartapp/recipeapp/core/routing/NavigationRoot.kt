@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
+import com.suwonsmartapp.recipeapp.presentation.main.MainRoot
 import com.suwonsmartapp.recipeapp.presentation.sign_in.SignInScreen
 import com.suwonsmartapp.recipeapp.presentation.sign_up.SignUpScreen
 import com.suwonsmartapp.recipeapp.presentation.splash.SplashScreen
@@ -41,6 +42,7 @@ fun NavigationRoot() {
                     password = password,
                     onEmailChange = { email = it },
                     onPasswordChange = { password = it },
+                    onSignInClick = { backStack[backStack.lastIndex] = Route.Main },
                     onSignUpClick = {
                         // 스택에 쌓지 않고 replace
                         backStack[backStack.lastIndex] = Route.SignUp
@@ -71,6 +73,8 @@ fun NavigationRoot() {
                     }
                 )
             }
+            entry<Route.Main>
+            { MainRoot() }
         }
     )
 }

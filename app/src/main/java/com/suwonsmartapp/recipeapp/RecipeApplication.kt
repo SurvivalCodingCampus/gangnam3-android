@@ -5,9 +5,15 @@ import com.suwonsmartapp.recipeapp.data.repository.CounterRepository
 import com.suwonsmartapp.recipeapp.data.repository.CounterRepositoryImpl
 import com.suwonsmartapp.recipeapp.data.repository.RecipeRepository
 import com.suwonsmartapp.recipeapp.data.repository.FakeRecipeRepository
+import com.suwonsmartapp.recipeapp.domain.usecase.GetSavedRecipesUseCase
 
 class RecipeApplication : Application() {
-    // 지연된 초기화
+    // use case 들
+    val getSavedRecipesUseCase by lazy {
+        GetSavedRecipesUseCase(recipeRepository)
+    }
+
+    // repository 들
     val counterRepository: CounterRepository by lazy {
         CounterRepositoryImpl()
     }
