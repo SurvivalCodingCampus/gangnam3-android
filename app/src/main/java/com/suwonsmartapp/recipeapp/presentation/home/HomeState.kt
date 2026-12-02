@@ -1,7 +1,7 @@
 package com.suwonsmartapp.recipeapp.presentation.home
 
-import com.suwonsmartapp.recipeapp.data.model.Recipe
-import com.suwonsmartapp.recipeapp.data.model.RecipeCategory as DataRecipeCategory
+import com.suwonsmartapp.recipeapp.domain.model.Recipe
+import com.suwonsmartapp.recipeapp.domain.model.RecipeCategory as DataRecipeCategory
 
 data class HomeState(
     val userName: String = "Jega",

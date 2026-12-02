@@ -1,9 +1,9 @@
 package com.suwonsmartapp.recipeapp.presentation.home
 
-import com.suwonsmartapp.recipeapp.data.model.Recipe
-import com.suwonsmartapp.recipeapp.data.model.RecipeCategory as DataRecipeCategory
-import com.suwonsmartapp.recipeapp.data.model.UserSummary
-import com.suwonsmartapp.recipeapp.data.repository.RecipeRepository
+import com.suwonsmartapp.recipeapp.domain.model.Recipe
+import com.suwonsmartapp.recipeapp.domain.model.RecipeCategory as DataRecipeCategory
+import com.suwonsmartapp.recipeapp.domain.model.UserSummary
+import com.suwonsmartapp.recipeapp.domain.repository.RecipeRepository
 import com.suwonsmartapp.recipeapp.utils.MainDispatcherRule
 import org.junit.Assert.assertEquals
 import org.junit.Rule

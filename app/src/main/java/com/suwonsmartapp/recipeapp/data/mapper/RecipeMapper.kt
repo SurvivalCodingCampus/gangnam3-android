@@ -1,9 +1,9 @@
 package com.suwonsmartapp.recipeapp.data.mapper
 
 import com.suwonsmartapp.recipeapp.data.data_source.RecipeDto
-import com.suwonsmartapp.recipeapp.data.model.Recipe
-import com.suwonsmartapp.recipeapp.data.model.RecipeCategory
-import com.suwonsmartapp.recipeapp.data.model.UserSummary
+import com.suwonsmartapp.recipeapp.domain.model.Recipe
+import com.suwonsmartapp.recipeapp.domain.model.RecipeCategory
+import com.suwonsmartapp.recipeapp.domain.model.UserSummary
 
 // RecipeDto(JSON 모양) -> Recipe(앱에서 쓰는 모델)
 // mock JSON 에 없는 값(videoUrl, reviewCount, createAt 등)은 기본값으로 채운다

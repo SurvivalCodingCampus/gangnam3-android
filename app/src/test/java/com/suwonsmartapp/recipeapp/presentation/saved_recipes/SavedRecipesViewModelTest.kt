@@ -1,10 +1,11 @@
 package com.suwonsmartapp.recipeapp.presentation.saved_recipes
 
 import com.suwonsmartapp.recipeapp.MainDispatcherRule
-import com.suwonsmartapp.recipeapp.data.model.Recipe
-import com.suwonsmartapp.recipeapp.data.model.RecipeCategory
-import com.suwonsmartapp.recipeapp.data.model.UserSummary
-import com.suwonsmartapp.recipeapp.data.repository.RecipeRepository
+import com.suwonsmartapp.recipeapp.domain.model.Recipe
+import com.suwonsmartapp.recipeapp.domain.model.RecipeCategory
+import com.suwonsmartapp.recipeapp.domain.model.UserSummary
+import com.suwonsmartapp.recipeapp.domain.repository.RecipeRepository
+import com.suwonsmartapp.recipeapp.domain.use_case.GetSavedRecipesUseCase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -48,7 +49,7 @@ class SavedRecipesViewModelTest {
 
     @Test
     fun `데이터 로드 전에는 빈 목록이다`() = runTest {
-        val viewModel = SavedRecipesViewModel(FakeRecipeRepository(recipes))
+        val viewModel = SavedRecipesViewModel(GetSavedRecipesUseCase(FakeRecipeRepository(recipes)))
 
         // init 의 코루틴이 아직 실행되기 전
         assertTrue(viewModel.state.value.recipes.isEmpty())
@@ -56,7 +57,7 @@ class SavedRecipesViewModelTest {
 
     @Test
     fun `init 블록에서 레시피를 로드한다`() = runTest {
-        val viewModel = SavedRecipesViewModel(FakeRecipeRepository(recipes))
+        val viewModel = SavedRecipesViewModel(GetSavedRecipesUseCase(FakeRecipeRepository(recipes)))
 
         // load -> launch 가 비동기로 돌아서 기다려주는 기능
         advanceUntilIdle()
@@ -68,7 +69,7 @@ class SavedRecipesViewModelTest {
 
     @Test
     fun `레시피가 없으면 빈 목록이다`() = runTest {
-        val viewModel = SavedRecipesViewModel(FakeRecipeRepository(emptyList()))
+        val viewModel = SavedRecipesViewModel(GetSavedRecipesUseCase(FakeRecipeRepository(emptyList())))
 
         // load -> launch 가 비동기로 돌아서 기다려주는 기능
         advanceUntilIdle()
@@ -79,7 +80,7 @@ class SavedRecipesViewModelTest {
 
     @Test
     fun `북마크를 해제하면 목록에서 제거된다`() = runTest {
-        val viewModel = SavedRecipesViewModel(FakeRecipeRepository(recipes))
+        val viewModel = SavedRecipesViewModel(GetSavedRecipesUseCase(FakeRecipeRepository(recipes)))
         // load -> launch 가 비동기로 돌아서 기다려주는 기능
         advanceUntilIdle()
 

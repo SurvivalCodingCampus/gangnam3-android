@@ -1,4 +1,4 @@
-package com.suwonsmartapp.recipeapp.data.repository
+package com.suwonsmartapp.recipeapp.domain.repository
 
 class CounterRepositoryImpl : CounterRepository {
     private var _count = 0

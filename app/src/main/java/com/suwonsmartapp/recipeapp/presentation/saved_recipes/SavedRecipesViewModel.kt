@@ -7,14 +7,15 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.suwonsmartapp.recipeapp.RecipeApplication
-import com.suwonsmartapp.recipeapp.data.repository.RecipeRepository
+import com.suwonsmartapp.recipeapp.core.Result
+import com.suwonsmartapp.recipeapp.domain.use_case.GetSavedRecipesUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class SavedRecipesViewModel(
-    private val repository: RecipeRepository,
+    private val getSavedRecipesUseCase: GetSavedRecipesUseCase,
 ) : ViewModel() {
 
     // 상태 캡슐화 : 외부에는 읽기 전용 StateFlow 로 내보낸다
@@ -33,13 +34,25 @@ class SavedRecipesViewModel(
                 )
             }
 
-            val recipes = repository.getRecipes()
+            when (val result = getSavedRecipesUseCase.execute()) {
+                is Result.Error -> {
+                    _state.update {
+                        it.copy(
+                            isLoading = false,
+                        )
+                    }
+                }
 
-            _state.update {
-                it.copy(
-                    recipes = recipes,
-                    isLoading = false,
-                )
+                is Result.Success -> {
+                    val recipes = result.value
+
+                    _state.update {
+                        it.copy(
+                            recipes = recipes,
+                            isLoading = false,
+                        )
+                    }
+                }
             }
         }
     }
@@ -54,12 +67,12 @@ class SavedRecipesViewModel(
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
-                val recipeRepository: RecipeRepository = (
+                val getSavedRecipesUseCase: GetSavedRecipesUseCase = (
                         this[APPLICATION_KEY] as RecipeApplication
-                        ).recipeRepository
+                        ).getSavedRecipesUseCase
 
                 SavedRecipesViewModel(
-                    repository = recipeRepository
+                    getSavedRecipesUseCase = getSavedRecipesUseCase
                 )
             }
         }

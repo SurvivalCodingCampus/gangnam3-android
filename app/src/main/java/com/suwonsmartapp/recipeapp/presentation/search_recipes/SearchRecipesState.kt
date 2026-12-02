@@ -1,6 +1,6 @@
 package com.suwonsmartapp.recipeapp.presentation.search_recipes
 
-import com.suwonsmartapp.recipeapp.data.model.Recipe
+import com.suwonsmartapp.recipeapp.domain.model.Recipe
 
 // 검색화면은 로딩 중에도 검색어가 유지되어야 해서 data class로
 data class SearchRecipesState(

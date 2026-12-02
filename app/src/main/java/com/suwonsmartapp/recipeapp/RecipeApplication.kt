@@ -1,11 +1,11 @@
 package com.suwonsmartapp.recipeapp
 
 import android.app.Application
-import com.suwonsmartapp.recipeapp.data.repository.CounterRepository
-import com.suwonsmartapp.recipeapp.data.repository.CounterRepositoryImpl
-import com.suwonsmartapp.recipeapp.data.repository.RecipeRepository
+import com.suwonsmartapp.recipeapp.domain.repository.CounterRepository
+import com.suwonsmartapp.recipeapp.domain.repository.CounterRepositoryImpl
+import com.suwonsmartapp.recipeapp.domain.repository.RecipeRepository
 import com.suwonsmartapp.recipeapp.data.repository.FakeRecipeRepository
-import com.suwonsmartapp.recipeapp.domain.usecase.GetSavedRecipesUseCase
+import com.suwonsmartapp.recipeapp.domain.use_case.GetSavedRecipesUseCase
 
 class RecipeApplication : Application() {
     // use case 들
