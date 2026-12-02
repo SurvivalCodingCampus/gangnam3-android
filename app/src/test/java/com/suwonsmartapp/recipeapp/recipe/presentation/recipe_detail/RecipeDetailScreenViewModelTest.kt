@@ -3,13 +3,10 @@
 package com.suwonsmartapp.recipeapp.recipe.presentation.recipe_detail
 
 import com.suwonsmartapp.recipeapp.core.network.StatusCode
-import com.suwonsmartapp.recipeapp.recipe.data.datasources.FakeIngredientDataSource
 import com.suwonsmartapp.recipeapp.recipe.data.datasources.FakeProcedureDataSource
 import com.suwonsmartapp.recipeapp.recipe.data.datasources.FakeRecipeDataSource
-import com.suwonsmartapp.recipeapp.recipe.data.repositories.IngredientRepositoryImpl
 import com.suwonsmartapp.recipeapp.recipe.data.repositories.ProcedureRepositoryImpl
 import com.suwonsmartapp.recipeapp.recipe.data.repositories.RecipeRepositoryImpl
-import com.suwonsmartapp.recipeapp.recipe.domain.repositories.IngredientRepository
 import com.suwonsmartapp.recipeapp.recipe.domain.repositories.ProcedureRepository
 import com.suwonsmartapp.recipeapp.recipe.domain.repositories.RecipeRepository
 import com.suwonsmartapp.recipeapp.recipe.domain.usecases.GetRecipeDetailsUseCase
@@ -30,7 +27,6 @@ import org.junit.jupiter.api.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class RecipeDetailScreenViewModelTest {
     private val recipeRepository = RecipeRepositoryImpl(FakeRecipeDataSource())
-    private val ingredientRepository = IngredientRepositoryImpl(FakeIngredientDataSource())
     private val procedureRepository = ProcedureRepositoryImpl(FakeProcedureDataSource())
 
     @BeforeEach
@@ -47,13 +43,11 @@ class RecipeDetailScreenViewModelTest {
     private fun createViewModel(
         recipeId: Long = 1L,
         recipeRepository: RecipeRepository = this.recipeRepository,
-        ingredientRepository: IngredientRepository = this.ingredientRepository,
         procedureRepository: ProcedureRepository = this.procedureRepository,
     ) = RecipeDetailScreenViewModel(
         recipeId = recipeId,
         getRecipeDetailsUseCase = GetRecipeDetailsUseCase(
             getRecipeUseCase = GetRecipeUseCase(recipeRepository),
-            ingredientRepository = ingredientRepository,
             procedureRepository = procedureRepository,
         ),
     )
@@ -62,10 +56,9 @@ class RecipeDetailScreenViewModelTest {
     private fun TestScope.loadedViewModel(
         recipeId: Long = 1L,
         recipeRepository: RecipeRepository = this@RecipeDetailScreenViewModelTest.recipeRepository,
-        ingredientRepository: IngredientRepository = this@RecipeDetailScreenViewModelTest.ingredientRepository,
         procedureRepository: ProcedureRepository = this@RecipeDetailScreenViewModelTest.procedureRepository,
     ): RecipeDetailScreenViewModel {
-        val viewModel = createViewModel(recipeId, recipeRepository, ingredientRepository, procedureRepository)
+        val viewModel = createViewModel(recipeId, recipeRepository, procedureRepository)
         advanceUntilIdle()
         return viewModel
     }
@@ -119,16 +112,6 @@ class RecipeDetailScreenViewModelTest {
             FakeRecipeDataSource(statusCode = StatusCode.InternalServerError),
         )
         val viewModel = loadedViewModel(recipeRepository = errorRepository)
-
-        assertThat(viewModel.state.value).isEqualTo(RecipeDetailState.Error("서버 문제"))
-    }
-
-    @Test
-    fun `재료 Repository가 실패하면 Error 상태가 된다`() = runTest {
-        val errorRepository = IngredientRepositoryImpl(
-            FakeIngredientDataSource(statusCode = StatusCode.InternalServerError),
-        )
-        val viewModel = loadedViewModel(ingredientRepository = errorRepository)
 
         assertThat(viewModel.state.value).isEqualTo(RecipeDetailState.Error("서버 문제"))
     }

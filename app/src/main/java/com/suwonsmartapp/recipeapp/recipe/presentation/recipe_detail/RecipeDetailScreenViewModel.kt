@@ -48,7 +48,6 @@ class RecipeDetailScreenViewModel(
                         getRecipeUseCase = GetRecipeUseCase(
                             recipeRepository = application.recipeRepository,
                         ),
-                        ingredientRepository = application.ingredientRepository,
                         procedureRepository = application.procedureRepository,
                     ),
                 )
