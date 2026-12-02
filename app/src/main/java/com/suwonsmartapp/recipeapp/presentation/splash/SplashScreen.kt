@@ -2,6 +2,7 @@ package com.suwonsmartapp.recipeapp.presentation.splash
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,7 +43,7 @@ fun SplashScreen(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
-    val buttonColor = if (isPressed) AppColors.gray2 else AppColors.primary100
+    val buttonColor = if (isPressed) AppColors.gray4 else AppColors.primary100
 
     Box(
         modifier = modifier.fillMaxSize()
@@ -93,8 +94,13 @@ fun SplashScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(
-                        color = AppColors.primary100,
+                        color = buttonColor,
                         shape = RoundedCornerShape(size = 10.dp),
+                    )
+                    .clickable(
+                        interactionSource = interactionSource,
+                        indication = null,
+                        onClick = onStartCookingClick,
                     )
                     .padding(vertical = 15.dp),
                 verticalAlignment = Alignment.CenterVertically,

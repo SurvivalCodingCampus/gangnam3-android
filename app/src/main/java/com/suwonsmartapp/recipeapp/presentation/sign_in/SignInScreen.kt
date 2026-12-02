@@ -20,6 +20,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
@@ -103,6 +104,7 @@ fun SignInScreen(
         Spacer(Modifier.size(20.dp))
 
         SocialLoginSection(
+            modifier = Modifier.align(Alignment.CenterHorizontally),
             onGoogleClick = {},
             onFacebookClick = {},
         )

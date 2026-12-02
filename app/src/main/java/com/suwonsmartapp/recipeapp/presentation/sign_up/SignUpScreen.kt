@@ -136,6 +136,7 @@ fun SignUpScreen(
         Spacer(Modifier.size(14.dp))
 
         SocialLoginSection(
+            modifier = Modifier.align(Alignment.CenterHorizontally),
             onGoogleClick = {},
             onFacebookClick = {},
         )
