@@ -1,6 +1,6 @@
 package com.suwonsmartapp.recipeapp.presentation.search_recipes
 
-import com.suwonsmartapp.recipeapp.data.model.Recipe
+import com.suwonsmartapp.recipeapp.domain.model.Recipe
 
 data class SearchRecipesState(
     val recipes: List<Recipe> = emptyList(),

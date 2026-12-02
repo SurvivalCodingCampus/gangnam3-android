@@ -1,6 +1,6 @@
 package com.suwonsmartapp.recipeapp.presentation.home
 
-import com.suwonsmartapp.recipeapp.data.model.Recipe
+import com.suwonsmartapp.recipeapp.domain.model.Recipe
 
 data class HomeState(
     val userName: String = "Jega",
