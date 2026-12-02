@@ -4,11 +4,12 @@ import com.suwonsmartapp.recipeapp.recipe.domain.usecases.GetRecipeDetailsUseCas
 import com.suwonsmartapp.recipeapp.recipe.domain.usecases.GetRecipeUseCase
 import com.suwonsmartapp.recipeapp.recipe.domain.usecases.GetSavedRecipesUseCase
 import com.suwonsmartapp.recipeapp.recipe.domain.usecases.ToggleBookmarkUseCase
+import org.koin.core.module.dsl.factoryOf
 import org.koin.dsl.module
 
 val useCaseModule = module {
-    factory { GetRecipeUseCase(recipeRepository = get()) }
-    factory { GetRecipeDetailsUseCase(getRecipeUseCase = get(), procedureRepository = get()) }
-    factory { GetSavedRecipesUseCase(recipeRepository = get(), bookmarkRepository = get()) }
-    factory { ToggleBookmarkUseCase(bookmarkRepository = get()) }
+    factoryOf(::GetRecipeUseCase)
+    factoryOf(::GetRecipeDetailsUseCase)
+    factoryOf(::GetSavedRecipesUseCase)
+    factoryOf(::ToggleBookmarkUseCase)
 }

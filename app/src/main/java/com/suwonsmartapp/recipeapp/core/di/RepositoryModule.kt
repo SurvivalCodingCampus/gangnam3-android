@@ -24,20 +24,23 @@ import com.suwonsmartapp.recipeapp.recipe.domain.repositories.BookmarkRepository
 import com.suwonsmartapp.recipeapp.recipe.domain.repositories.IngredientRepository
 import com.suwonsmartapp.recipeapp.recipe.domain.repositories.ProcedureRepository
 import com.suwonsmartapp.recipeapp.recipe.domain.repositories.RecipeRepository
+import org.koin.core.module.dsl.singleOf
+import org.koin.dsl.bind
 import org.koin.dsl.module
 
 val repositoryModule = module {
-    single<RecipeDataSource> { FakeRecipeDataSource() }
-    single<BookmarkDataSource> { FakeBookmarkDataSource() }
-    single<IngredientDataSource> { FakeIngredientDataSource() }
-    single<ProcedureDataSource> { FakeProcedureDataSource() }
-    single<UserDataSource> { FakeUserDataSource() }
-    single<AuthDataSource> { FakeAuthDataSource() }
+    // bind 인터페이스 이름으로도 찾을 수 있게 해줌
+    singleOf(::FakeRecipeDataSource) bind RecipeDataSource::class
+    singleOf(::FakeBookmarkDataSource) bind BookmarkDataSource::class
+    singleOf(::FakeIngredientDataSource) bind IngredientDataSource::class
+    singleOf(::FakeProcedureDataSource) bind ProcedureDataSource::class
+    singleOf(::FakeUserDataSource) bind UserDataSource::class
+    singleOf(::FakeAuthDataSource) bind AuthDataSource::class
 
-    single<RecipeRepository> { RecipeRepositoryImpl(get()) }
-    single<BookmarkRepository> { BookmarkRepositoryImpl(get()) }
-    single<IngredientRepository> { IngredientRepositoryImpl(get()) }
-    single<ProcedureRepository> { ProcedureRepositoryImpl(get()) }
-    single<UserRepository> { UserRepositoryImpl(get()) }
-    single<AuthRepository> { AuthRepositoryImpl(get()) }
+    singleOf(::RecipeRepositoryImpl) bind RecipeRepository::class
+    singleOf(::BookmarkRepositoryImpl) bind BookmarkRepository::class
+    singleOf(::IngredientRepositoryImpl) bind IngredientRepository::class
+    singleOf(::ProcedureRepositoryImpl) bind ProcedureRepository::class
+    singleOf(::UserRepositoryImpl) bind UserRepository::class
+    singleOf(::AuthRepositoryImpl) bind AuthRepository::class
 }

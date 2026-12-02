@@ -5,24 +5,14 @@ import com.suwonsmartapp.recipeapp.recipe.presentation.home.HomeScreenViewModel
 import com.suwonsmartapp.recipeapp.recipe.presentation.recipe_detail.RecipeDetailScreenViewModel
 import com.suwonsmartapp.recipeapp.recipe.presentation.saved_recipes.SavedRecipesScreenViewModel
 import com.suwonsmartapp.recipeapp.recipe.presentation.search_recipes.SearchRecipesScreenViewModel
-import org.koin.core.module.dsl.viewModel
+import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
 val viewModelModule = module {
-    viewModel { SignInScreenViewModel(authRepository = get()) }
-    viewModel { HomeScreenViewModel(bookmarkRepository = get(), userRepository = get()) }
-    viewModel { SearchRecipesScreenViewModel(recipeRepository = get()) }
-    viewModel {
-        SavedRecipesScreenViewModel(
-            getSavedRecipesUseCase = get(),
-            toggleBookmarkUseCase = get(),
-        )
-    }
+    viewModelOf(::SignInScreenViewModel)
+    viewModelOf(::HomeScreenViewModel)
+    viewModelOf(::SearchRecipesScreenViewModel)
+    viewModelOf(::SavedRecipesScreenViewModel)
     // recipeId는 화면에서 parametersOf(recipeId)로 넘겨받음
-    viewModel { (recipeId: Long) ->
-        RecipeDetailScreenViewModel(
-            recipeId = recipeId,
-            getRecipeDetailsUseCase = get(),
-        )
-    }
+    viewModelOf(::RecipeDetailScreenViewModel)
 }
