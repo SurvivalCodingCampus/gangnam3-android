@@ -15,3 +15,6 @@
 local.properties
 
 .idea/
+# 빌드/도구 산출물
+.kotlin/
+.omc/state/
