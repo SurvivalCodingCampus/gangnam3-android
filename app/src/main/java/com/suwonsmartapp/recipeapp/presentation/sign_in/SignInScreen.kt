@@ -99,7 +99,6 @@ fun SignInScreen(
 
         BigButton(
             text = "Sign In",
-            enable = email.isNotBlank() && password.isNotBlank(),
             onClick = onSignInClick,
         )
 
