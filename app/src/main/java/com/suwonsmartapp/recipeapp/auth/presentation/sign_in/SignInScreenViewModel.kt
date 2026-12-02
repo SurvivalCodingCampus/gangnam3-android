@@ -1,12 +1,7 @@
 package com.suwonsmartapp.recipeapp.auth.presentation.sign_in
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
-import com.suwonsmartapp.recipeapp.RecipeApplication
 import com.suwonsmartapp.recipeapp.auth.domain.repositories.AuthRepository
 import com.suwonsmartapp.recipeapp.core.network.NetworkError
 import com.suwonsmartapp.recipeapp.core.network.Result
@@ -55,17 +50,6 @@ class SignInScreenViewModel(
                     }
                     _state.update { it.copy(errorMessage = message) }
                 }
-            }
-        }
-    }
-
-    companion object {
-        val Factory: ViewModelProvider.Factory = viewModelFactory {
-            initializer {
-                val application = this[APPLICATION_KEY] as RecipeApplication
-                SignInScreenViewModel(
-                    authRepository = application.authRepository,
-                )
             }
         }
     }

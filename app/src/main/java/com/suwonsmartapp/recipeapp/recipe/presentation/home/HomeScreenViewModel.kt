@@ -1,12 +1,7 @@
 package com.suwonsmartapp.recipeapp.recipe.presentation.home
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
-import com.suwonsmartapp.recipeapp.RecipeApplication
 import com.suwonsmartapp.recipeapp.core.network.Result
 import com.suwonsmartapp.recipeapp.core.network.toMessage
 import com.suwonsmartapp.recipeapp.profile.domain.repositories.UserRepository
@@ -86,18 +81,6 @@ class HomeScreenViewModel(
                     ids + recipe.id
                 },
             )
-        }
-    }
-
-    companion object {
-        val Factory: ViewModelProvider.Factory = viewModelFactory {
-            initializer {
-                val application = this[APPLICATION_KEY] as RecipeApplication
-                HomeScreenViewModel(
-                    bookmarkRepository = application.bookmarkRepository,
-                    userRepository = application.userRepository,
-                )
-            }
         }
     }
 }

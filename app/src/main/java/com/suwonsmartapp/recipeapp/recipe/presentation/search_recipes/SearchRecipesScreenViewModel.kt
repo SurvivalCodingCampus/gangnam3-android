@@ -2,12 +2,7 @@ package com.suwonsmartapp.recipeapp.recipe.presentation.search_recipes
 
 import android.util.Log
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
-import com.suwonsmartapp.recipeapp.RecipeApplication
 import com.suwonsmartapp.recipeapp.core.network.NetworkError
 import com.suwonsmartapp.recipeapp.core.network.Result
 import com.suwonsmartapp.recipeapp.core.network.toMessage
@@ -88,17 +83,5 @@ class SearchRecipesScreenViewModel(
         }
 
         _state.update { it.copy(result = searchResult) }
-    }
-
-    companion object {
-        val Factory: ViewModelProvider.Factory = viewModelFactory {
-            initializer {
-                val recipeRepository = (this[APPLICATION_KEY] as RecipeApplication)
-                    .recipeRepository
-                SearchRecipesScreenViewModel(
-                    recipeRepository = recipeRepository
-                )
-            }
-        }
     }
 }
