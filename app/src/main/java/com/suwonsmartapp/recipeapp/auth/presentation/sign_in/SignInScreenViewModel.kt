@@ -6,13 +6,16 @@ import com.suwonsmartapp.recipeapp.auth.domain.repositories.AuthRepository
 import com.suwonsmartapp.recipeapp.core.network.NetworkError
 import com.suwonsmartapp.recipeapp.core.network.Result
 import com.suwonsmartapp.recipeapp.core.network.toMessage
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class SignInScreenViewModel(
+@HiltViewModel
+class SignInScreenViewModel @Inject constructor(
     private val authRepository: AuthRepository,
 ) : ViewModel() {
     private val _state = MutableStateFlow(SignInState())

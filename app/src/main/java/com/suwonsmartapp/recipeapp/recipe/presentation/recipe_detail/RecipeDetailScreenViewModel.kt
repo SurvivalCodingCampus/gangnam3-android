@@ -5,13 +5,19 @@ import androidx.lifecycle.viewModelScope
 import com.suwonsmartapp.recipeapp.core.network.Result
 import com.suwonsmartapp.recipeapp.core.network.toMessage
 import com.suwonsmartapp.recipeapp.recipe.domain.usecases.GetRecipeDetailsUseCase
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class RecipeDetailScreenViewModel(
-    private val recipeId: Long,
+// recipeId는 화면마다 달라서 @Assisted로 화면에서 넘겨받음
+@HiltViewModel(assistedFactory = RecipeDetailScreenViewModel.Factory::class)
+class RecipeDetailScreenViewModel @AssistedInject constructor(
+    @Assisted private val recipeId: Long,
     private val getRecipeDetailsUseCase: GetRecipeDetailsUseCase,
 ) : ViewModel() {
     private val _state = MutableStateFlow<RecipeDetailState>(RecipeDetailState.Loading)
@@ -29,5 +35,10 @@ class RecipeDetailScreenViewModel(
                 is Result.Error -> RecipeDetailState.Error(result.error.toMessage())
             }
         }
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(recipeId: Long): RecipeDetailScreenViewModel
     }
 }

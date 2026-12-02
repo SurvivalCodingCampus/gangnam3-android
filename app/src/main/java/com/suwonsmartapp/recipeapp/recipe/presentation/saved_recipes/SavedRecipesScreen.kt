@@ -26,8 +26,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.koin.androidx.compose.koinViewModel
 import com.suwonsmartapp.recipeapp.core.presentation.theme.AppColors
 import com.suwonsmartapp.recipeapp.core.presentation.theme.AppTextStyles
 import com.suwonsmartapp.recipeapp.recipe.domain.entities.Recipe
@@ -39,7 +39,7 @@ import com.suwonsmartapp.recipeapp.recipe.presentation.component.RecipeTimeBookm
 fun SavedRecipesScreenRoot(
     onRecipeClick: (Long) -> Unit,
     viewModel: SavedRecipesScreenViewModel
-        = koinViewModel(),
+        = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val unbookmarkedIds by viewModel.unbookmarkedIds.collectAsStateWithLifecycle()

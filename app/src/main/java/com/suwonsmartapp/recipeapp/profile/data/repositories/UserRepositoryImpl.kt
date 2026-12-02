@@ -6,14 +6,15 @@ import com.suwonsmartapp.recipeapp.profile.data.datasources.UserDataSource
 import com.suwonsmartapp.recipeapp.profile.data.mappers.toModel
 import com.suwonsmartapp.recipeapp.profile.domain.entities.User
 import com.suwonsmartapp.recipeapp.profile.domain.repositories.UserRepository
+import java.net.SocketException
+import javax.inject.Inject
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.delay
 import kotlinx.serialization.SerializationException
-import java.net.SocketException
-import kotlin.time.Duration.Companion.seconds
 
-class UserRepositoryImpl(
+class UserRepositoryImpl @Inject constructor(
     private val dataSource: UserDataSource,
 ) : UserRepository {
     override suspend fun getUser(): Result<User, NetworkError> {

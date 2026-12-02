@@ -7,13 +7,16 @@ import com.suwonsmartapp.recipeapp.core.network.toMessage
 import com.suwonsmartapp.recipeapp.recipe.domain.entities.Recipe
 import com.suwonsmartapp.recipeapp.recipe.domain.usecases.GetSavedRecipesUseCase
 import com.suwonsmartapp.recipeapp.recipe.domain.usecases.ToggleBookmarkUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class SavedRecipesScreenViewModel(
+@HiltViewModel
+class SavedRecipesScreenViewModel @Inject constructor(
     private val getSavedRecipesUseCase: GetSavedRecipesUseCase,
     private val toggleBookmarkUseCase: ToggleBookmarkUseCase,
 ) : ViewModel() {

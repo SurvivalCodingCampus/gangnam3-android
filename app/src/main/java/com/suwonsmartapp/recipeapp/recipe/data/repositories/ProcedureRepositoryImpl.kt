@@ -7,8 +7,9 @@ import com.suwonsmartapp.recipeapp.recipe.data.datasources.ProcedureDataSource
 import com.suwonsmartapp.recipeapp.recipe.data.mappers.toModel
 import com.suwonsmartapp.recipeapp.recipe.domain.entities.Procedure
 import com.suwonsmartapp.recipeapp.recipe.domain.repositories.ProcedureRepository
+import javax.inject.Inject
 
-class ProcedureRepositoryImpl(
+class ProcedureRepositoryImpl @Inject constructor(
     private val dataSource: ProcedureDataSource,
 ) : ProcedureRepository {
     override suspend fun getProcedures(recipeId: Long): Result<List<Procedure>, NetworkError> = safeCall(

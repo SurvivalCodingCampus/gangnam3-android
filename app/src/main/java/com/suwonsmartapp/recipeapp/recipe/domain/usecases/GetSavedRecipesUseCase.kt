@@ -5,9 +5,10 @@ import com.suwonsmartapp.recipeapp.core.network.Result
 import com.suwonsmartapp.recipeapp.recipe.domain.entities.Recipe
 import com.suwonsmartapp.recipeapp.recipe.domain.repositories.BookmarkRepository
 import com.suwonsmartapp.recipeapp.recipe.domain.repositories.RecipeRepository
+import javax.inject.Inject
 
 // 북마크 id(BookmarkRepository) + 레시피 정보(RecipeRepository)를 합쳐서 저장된 레시피 목록을 만듦
-class GetSavedRecipesUseCase(
+class GetSavedRecipesUseCase @Inject constructor(
     private val recipeRepository: RecipeRepository,
     private val bookmarkRepository: BookmarkRepository,
 ) {

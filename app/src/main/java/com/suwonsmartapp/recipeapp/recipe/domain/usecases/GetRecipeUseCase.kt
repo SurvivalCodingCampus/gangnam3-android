@@ -4,9 +4,10 @@ import com.suwonsmartapp.recipeapp.core.network.NetworkError
 import com.suwonsmartapp.recipeapp.core.network.Result
 import com.suwonsmartapp.recipeapp.recipe.domain.entities.Recipe
 import com.suwonsmartapp.recipeapp.recipe.domain.repositories.RecipeRepository
+import javax.inject.Inject
 
 // id로 레시피 하나를 찾아줌 (없으면 NULL_DATA_ERR)
-class GetRecipeUseCase(
+class GetRecipeUseCase @Inject constructor(
     private val recipeRepository: RecipeRepository,
 ) {
     suspend operator fun invoke(recipeId: Long): Result<Recipe, NetworkError> {

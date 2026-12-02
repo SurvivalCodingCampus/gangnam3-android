@@ -6,14 +6,15 @@ import com.suwonsmartapp.recipeapp.recipe.data.datasources.RecipeDataSource
 import com.suwonsmartapp.recipeapp.recipe.data.mappers.toModel
 import com.suwonsmartapp.recipeapp.recipe.domain.entities.Recipe
 import com.suwonsmartapp.recipeapp.recipe.domain.repositories.RecipeRepository
+import java.net.SocketException
+import javax.inject.Inject
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.delay
 import kotlinx.serialization.SerializationException
-import java.net.SocketException
-import kotlin.time.Duration.Companion.seconds
 
-class RecipeRepositoryImpl(
+class RecipeRepositoryImpl @Inject constructor(
     private val dataSource: RecipeDataSource,
 ) : RecipeRepository {
     override suspend fun getRecipes(

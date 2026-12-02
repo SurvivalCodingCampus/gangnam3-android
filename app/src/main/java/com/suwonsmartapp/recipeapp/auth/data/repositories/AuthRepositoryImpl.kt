@@ -8,12 +8,13 @@ import com.suwonsmartapp.recipeapp.auth.domain.repositories.AuthRepository
 import com.suwonsmartapp.recipeapp.core.network.NetworkError
 import com.suwonsmartapp.recipeapp.core.network.Result
 import com.suwonsmartapp.recipeapp.core.network.StatusCode
+import java.net.SocketException
+import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.serialization.SerializationException
-import java.net.SocketException
 
-class AuthRepositoryImpl(
+class AuthRepositoryImpl @Inject constructor(
     private val dataSource: AuthDataSource,
 ) : AuthRepository {
     override suspend fun signIn(email: String, password: String): Result<Auth, NetworkError> {

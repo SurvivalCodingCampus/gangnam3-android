@@ -4,12 +4,13 @@ import com.suwonsmartapp.recipeapp.core.network.NetworkError
 import com.suwonsmartapp.recipeapp.core.network.Result
 import com.suwonsmartapp.recipeapp.recipe.domain.entities.RecipeDetails
 import com.suwonsmartapp.recipeapp.recipe.domain.repositories.ProcedureRepository
+import javax.inject.Inject
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 
 // 레시피(GetRecipeUseCase) + 조리 순서(ProcedureRepository)를 합침
 // 하나라도 실패하면 그 에러를 그대로 돌려줌
-class GetRecipeDetailsUseCase(
+class GetRecipeDetailsUseCase @Inject constructor(
     private val getRecipeUseCase: GetRecipeUseCase,
     private val procedureRepository: ProcedureRepository,
 ) {

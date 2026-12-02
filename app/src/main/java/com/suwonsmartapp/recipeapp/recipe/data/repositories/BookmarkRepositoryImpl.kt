@@ -7,10 +7,11 @@ import com.suwonsmartapp.recipeapp.recipe.data.datasources.BookmarkDataSource
 import com.suwonsmartapp.recipeapp.recipe.data.mappers.toModel
 import com.suwonsmartapp.recipeapp.recipe.domain.entities.Recipe
 import com.suwonsmartapp.recipeapp.recipe.domain.repositories.BookmarkRepository
-import kotlinx.coroutines.delay
+import javax.inject.Inject
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.delay
 
-class BookmarkRepositoryImpl(
+class BookmarkRepositoryImpl @Inject constructor(
     private val dataSource: BookmarkDataSource,
 ) : BookmarkRepository {
     override suspend fun getBookmarkedRecipes(

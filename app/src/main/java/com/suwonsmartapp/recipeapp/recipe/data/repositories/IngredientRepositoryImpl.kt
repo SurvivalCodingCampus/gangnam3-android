@@ -7,8 +7,9 @@ import com.suwonsmartapp.recipeapp.recipe.data.datasources.IngredientDataSource
 import com.suwonsmartapp.recipeapp.recipe.data.mappers.toModel
 import com.suwonsmartapp.recipeapp.recipe.domain.entities.Ingredient
 import com.suwonsmartapp.recipeapp.recipe.domain.repositories.IngredientRepository
+import javax.inject.Inject
 
-class IngredientRepositoryImpl(
+class IngredientRepositoryImpl @Inject constructor(
     private val dataSource: IngredientDataSource,
 ) : IngredientRepository {
     override suspend fun getIngredients(): Result<List<Ingredient>, NetworkError> = safeCall(

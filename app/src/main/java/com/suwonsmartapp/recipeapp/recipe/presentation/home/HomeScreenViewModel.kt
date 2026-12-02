@@ -8,6 +8,8 @@ import com.suwonsmartapp.recipeapp.profile.domain.repositories.UserRepository
 import com.suwonsmartapp.recipeapp.recipe.domain.entities.Recipe
 import com.suwonsmartapp.recipeapp.recipe.domain.repositories.BookmarkRepository
 import com.suwonsmartapp.recipeapp.recipe.presentation.model.FilterCategory
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,7 +19,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class HomeScreenViewModel(
+@HiltViewModel
+class HomeScreenViewModel @Inject constructor(
     private val bookmarkRepository: BookmarkRepository,
     private val userRepository: UserRepository,
 ) : ViewModel() {

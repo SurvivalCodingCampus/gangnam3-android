@@ -40,10 +40,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
-import org.koin.androidx.compose.koinViewModel
-import org.koin.core.parameter.parametersOf
 import com.suwonsmartapp.recipeapp.R
 import com.suwonsmartapp.recipeapp.core.presentation.component.button.AppButton
 import com.suwonsmartapp.recipeapp.core.presentation.component.button.ButtonSize
@@ -72,7 +71,9 @@ fun RecipeDetailScreenRoot(
     recipeId: Long,
     onBackClick: () -> Unit,
     viewModel: RecipeDetailScreenViewModel
-        = koinViewModel { parametersOf(recipeId) },
+        = hiltViewModel<RecipeDetailScreenViewModel, RecipeDetailScreenViewModel.Factory>(
+            creationCallback = { factory -> factory.create(recipeId) },
+        ),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 

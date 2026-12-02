@@ -3,10 +3,11 @@ package com.suwonsmartapp.recipeapp.recipe.domain.usecases
 import com.suwonsmartapp.recipeapp.core.network.NetworkError
 import com.suwonsmartapp.recipeapp.core.network.Result
 import com.suwonsmartapp.recipeapp.recipe.domain.repositories.BookmarkRepository
+import javax.inject.Inject
 
 // 북마크돼 있으면 해제, 아니면 추가
 // 성공하면 바뀐 뒤의 북마크 여부를 돌려줌
-class ToggleBookmarkUseCase(
+class ToggleBookmarkUseCase @Inject constructor(
     private val bookmarkRepository: BookmarkRepository,
 ) {
     suspend operator fun invoke(recipeId: Long): Result<Boolean, NetworkError> {

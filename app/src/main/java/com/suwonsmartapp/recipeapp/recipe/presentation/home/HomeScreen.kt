@@ -37,8 +37,8 @@ import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.koin.androidx.compose.koinViewModel
 import coil3.compose.AsyncImage
 import com.suwonsmartapp.recipeapp.core.presentation.component.input.SearchField
 import com.suwonsmartapp.recipeapp.core.presentation.component.tab.Tabs
@@ -56,7 +56,7 @@ private val DishRowHeight = 231.dp
 // ViewModel과 연결하는 Root (상태를 가진 쪽)
 @Composable
 fun HomeScreenRoot(
-    viewModel: HomeScreenViewModel = koinViewModel(),
+    viewModel: HomeScreenViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 

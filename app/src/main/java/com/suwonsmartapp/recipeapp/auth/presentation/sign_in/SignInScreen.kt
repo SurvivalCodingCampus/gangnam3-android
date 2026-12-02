@@ -20,8 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.koin.androidx.compose.koinViewModel
 import com.suwonsmartapp.recipeapp.auth.presentation.component.SocialSignInSection
 import com.suwonsmartapp.recipeapp.core.presentation.component.button.AppButton
 import com.suwonsmartapp.recipeapp.core.presentation.component.input.InputField
@@ -33,7 +33,7 @@ import com.suwonsmartapp.recipeapp.core.presentation.theme.AppTextStyles
 fun SignInScreenRoot(
     onSignInSuccess: () -> Unit,
     onSignUpClick: () -> Unit,
-    viewModel: SignInScreenViewModel = koinViewModel(),
+    viewModel: SignInScreenViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
