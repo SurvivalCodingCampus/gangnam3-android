@@ -8,7 +8,7 @@ android {
     namespace = "com.suwonsmartapp.recipeapp"
     compileSdk {
         version = release(37) {
-            minorApiLevel = 1
+            minorApiLevel = 2
         }
     }
 
