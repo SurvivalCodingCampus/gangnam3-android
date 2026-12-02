@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
+import com.suwonsmartapp.recipeapp.presentation.ingredients.IngredientRoot
 import com.suwonsmartapp.recipeapp.presentation.main.MainRoot
 import com.suwonsmartapp.recipeapp.presentation.sign_in.SignInScreen
 import com.suwonsmartapp.recipeapp.presentation.sign_up.SignUpScreen
@@ -73,7 +74,15 @@ fun NavigationRoot() {
                     }
                 )
             }
-            entry<Route.Main> { MainRoot() }
+            entry<Route.Main> {
+                MainRoot(onRecipeClick = { recipeId -> backStack.add(Route.Ingredients(recipeId)) })
+            }
+            entry<Route.Ingredients> { route ->
+                IngredientRoot(
+                    recipeId = route.recipeId,
+                    onBackClick = { backStack.removeAt(backStack.lastIndex) },
+                )
+            }
         }
     )
 }

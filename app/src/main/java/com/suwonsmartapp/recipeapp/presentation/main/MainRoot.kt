@@ -15,7 +15,10 @@ import com.suwonsmartapp.recipeapp.presentation.profile.ProfileScreen
 import com.suwonsmartapp.recipeapp.presentation.saved_recipes.SavedRecipesScreen
 
 @Composable
-fun MainRoot(modifier: Modifier = Modifier) {
+fun MainRoot(
+    modifier: Modifier = Modifier,
+    onRecipeClick: (String) -> Unit = {},
+) {
     val tabBackStack = rememberNavBackStack(Route.Home)
 
     MainScreen(
@@ -27,7 +30,7 @@ fun MainRoot(modifier: Modifier = Modifier) {
             modifier = contentModifier,
             backStack = tabBackStack,
             entryProvider = entryProvider {
-                entry<Route.Home> { HomeRoot() }
+                entry<Route.Home> { HomeRoot(onRecipeClick = onRecipeClick) }
                 entry<Route.SavedRecipes> { SavedRecipesScreen() }
                 entry<Route.Notification> { NotificationScreen() }
                 entry<Route.Profile> { ProfileScreen() }

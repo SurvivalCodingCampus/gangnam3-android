@@ -8,10 +8,12 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 @Composable
 fun HomeRoot(
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
+    onRecipeClick: (String) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsState()
     HomeScreen(
         state = state,
+        onRecipeClick = onRecipeClick,
         onSelectCategory = { category -> viewModel.onSelectCategory(category) },
         onBookmarkClick = { recipeId -> viewModel.onBookmarkClick(recipeId) },
     )

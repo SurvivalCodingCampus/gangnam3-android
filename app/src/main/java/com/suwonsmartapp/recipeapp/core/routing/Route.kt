@@ -21,6 +21,9 @@ sealed interface Route : NavKey {
     data object Home : Route
 
     @Serializable
+    data class Ingredients(val recipeId: String) : Route
+
+    @Serializable
     data object SavedRecipes : Route
 
     @Serializable

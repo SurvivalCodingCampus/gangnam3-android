@@ -11,4 +11,5 @@ data class Recipe(
     val cookingTimeMinutes: Int,
     val createAt: Long,  // 레시피 등록 시간
     val rating: Double,  // 평균 별점 (서버 집계)
+    val ingredients: List<Ingredient> = emptyList(),
 )

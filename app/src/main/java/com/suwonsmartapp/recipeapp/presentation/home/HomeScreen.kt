@@ -3,6 +3,7 @@ package com.suwonsmartapp.recipeapp.presentation.home
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -42,6 +43,7 @@ fun HomeScreen(
     onSelectCategory: (RecipeCategory) -> Unit,
     onBookmarkClick: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onRecipeClick: (String) -> Unit = {},
 ) {
     Column(
         modifier = modifier
@@ -135,6 +137,7 @@ fun HomeScreen(
             ) { recipe ->
                 HomeRecipeCard(
                     recipe = recipe,
+                    modifier = Modifier.clickable { onRecipeClick(recipe.id) },
                     isBookmarked = recipe.id in state.bookmarkedIds,
                     onBookmarkClick = { onBookmarkClick(recipe.id) },
                 )

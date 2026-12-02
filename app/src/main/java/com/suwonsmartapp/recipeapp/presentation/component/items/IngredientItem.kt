@@ -20,6 +20,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import coil3.compose.rememberAsyncImagePainter
 import com.suwonsmartapp.recipeapp.R
 import com.suwonsmartapp.recipeapp.domain.model.Ingredient
 import com.suwonsmartapp.recipeapp.ui.AppColors
@@ -29,14 +30,14 @@ import com.suwonsmartapp.recipeapp.ui.AppTextStyles
 fun IngredientItem(
     ingredient: Ingredient,
     modifier: Modifier = Modifier,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)? = null,
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(AppColors.gray4)
-            .clickable(onClick = onClick)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(horizontal = 15.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -45,7 +46,11 @@ fun IngredientItem(
             modifier = Modifier
                 .size(52.dp)
                 .clip(RoundedCornerShape(12.dp)),
-            painter = painterResource(id = R.drawable.iu),
+            painter = if (ingredient.imageUrl.isBlank()) {
+                painterResource(id = R.drawable.iu)
+            } else {
+                rememberAsyncImagePainter(ingredient.imageUrl)
+            },
             contentScale = ContentScale.Crop,
             contentDescription = ingredient.description,
         )

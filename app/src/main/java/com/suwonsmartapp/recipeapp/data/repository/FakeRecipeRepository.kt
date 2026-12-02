@@ -1,5 +1,6 @@
 package com.suwonsmartapp.recipeapp.data.repository
 
+import com.suwonsmartapp.recipeapp.domain.model.Ingredient
 import com.suwonsmartapp.recipeapp.domain.model.Recipe
 import com.suwonsmartapp.recipeapp.domain.model.RecipeCategory
 import com.suwonsmartapp.recipeapp.domain.model.UserSummary
@@ -290,6 +291,7 @@ class FakeRecipeRepository : RecipeRepository {
         return List(recipes.length()) { index ->
             val recipe = recipes.getJSONObject(index)
             val category = recipe.getString("category")
+            val ingredients = recipe.getJSONArray("ingredients")
 
             Recipe(
                 id = recipe.getInt("id").toString(),
@@ -309,6 +311,16 @@ class FakeRecipeRepository : RecipeRepository {
                 cookingTimeMinutes = recipe.getString("time").removeSuffix(" min").toInt(),
                 createAt = 0L,
                 rating = recipe.getDouble("rating"),
+                ingredients = List(ingredients.length()) { ingredientIndex ->
+                    val entry = ingredients.getJSONObject(ingredientIndex)
+                    val ingredient = entry.getJSONObject("ingredient")
+                    Ingredient(
+                        name = ingredient.getString("name"),
+                        imageUrl = ingredient.getString("image"),
+                        grams = entry.getInt("amount"),
+                        description = ingredient.getString("name"),
+                    )
+                },
             )
         }
     }
