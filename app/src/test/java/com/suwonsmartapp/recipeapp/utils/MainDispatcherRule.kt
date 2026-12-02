@@ -15,10 +15,10 @@ class MainDispatcherRule(
 ) : TestWatcher() {
 
     override fun starting(description: Description?) {
-        Dispatchers.setMain(testDispatcher)
+        Dispatchers.setMain(testDispatcher) // before each test: replace Main
     }
 
     override fun finished(description: Description?) {
-        Dispatchers.resetMain()
+        Dispatchers.resetMain() // after each test: restore it
     }
 }
