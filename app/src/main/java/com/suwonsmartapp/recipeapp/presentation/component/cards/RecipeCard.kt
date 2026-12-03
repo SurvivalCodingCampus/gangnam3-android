@@ -50,12 +50,13 @@ import com.suwonsmartapp.recipeapp.ui.AppTextStyles
 
 @Composable
 fun RecipeCard(
+    modifier: Modifier = Modifier,
     recipe: Recipe,
     isBookmarked: Boolean,
     onBookmarkClick: () -> Unit,
 ) {
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .height(150.dp)
             .clip(shape = RoundedCornerShape(10.dp))

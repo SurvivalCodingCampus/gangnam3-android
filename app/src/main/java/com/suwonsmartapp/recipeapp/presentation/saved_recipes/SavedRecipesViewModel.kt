@@ -27,6 +27,14 @@ class SavedRecipesViewModel(
         loadSavedRecipes()
     }
 
+    fun onRecipeClick(recipeId: String) {
+
+    }
+
+    fun toggleBookmark(recipeId: String) {
+
+    }
+
     private fun loadSavedRecipes() {
         viewModelScope.launch {
             _state.update {

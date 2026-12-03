@@ -10,7 +10,8 @@ import org.json.JSONObject
 import kotlin.time.Duration.Companion.milliseconds
 
 class FakeRecipeRepository : RecipeRepository {
-    private val json = """{
+    companion object {
+        const val json = """{
   "recipes": [
     {
       "category": "Indian",
@@ -283,6 +284,7 @@ class FakeRecipeRepository : RecipeRepository {
     }
   ]
 }"""
+    }
 
     override suspend fun getRecipes(): List<Recipe> {
         delay(1500.milliseconds)
