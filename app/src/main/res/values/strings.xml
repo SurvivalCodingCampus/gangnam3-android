@@ -52,4 +52,5 @@
     <string name="home_recipe_minutes">%1$d Mins</string>
     <string name="main_tab_notification">Notification</string>
     <string name="main_tab_profile">Profile</string>
+    <string name="saved_recipes">Saved recipes</string>
 </resources>
