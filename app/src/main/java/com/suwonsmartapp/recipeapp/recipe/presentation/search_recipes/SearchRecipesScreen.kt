@@ -37,7 +37,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import org.koin.androidx.compose.koinViewModel
 import com.suwonsmartapp.recipeapp.core.presentation.component.input.SearchField
 import com.suwonsmartapp.recipeapp.core.presentation.theme.AppColors
 import com.suwonsmartapp.recipeapp.core.presentation.theme.AppTextStyles
@@ -48,7 +48,7 @@ import com.suwonsmartapp.recipeapp.recipe.presentation.component.RecipeThumbnail
 // ViewModel과 연결하는 Root (상태를 가진 쪽)
 @Composable
 fun SearchRecipesScreenRoot(
-    viewModel: SearchRecipesScreenViewModel = viewModel(factory = SearchRecipesScreenViewModel.Factory),
+    viewModel: SearchRecipesScreenViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var showFilterSheet by remember { mutableStateOf(false) }
