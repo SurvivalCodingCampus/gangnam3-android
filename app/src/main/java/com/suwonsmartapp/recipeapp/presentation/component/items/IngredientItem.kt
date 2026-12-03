@@ -36,7 +36,8 @@ fun IngredientItem(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(AppColors.gray4)
+            // 디자인 : gray4 의 50% 투명도
+            .background(AppColors.gray4.copy(alpha = 0.5f))
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(horizontal = 15.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -45,13 +46,15 @@ fun IngredientItem(
         Image(
             modifier = Modifier
                 .size(52.dp)
-                .clip(RoundedCornerShape(12.dp)),
+                .clip(RoundedCornerShape(10.dp))
+                .background(AppColors.white)
+                .padding(6.dp),
             painter = if (ingredient.imageUrl.isBlank()) {
                 painterResource(id = R.drawable.iu)
             } else {
                 rememberAsyncImagePainter(ingredient.imageUrl)
             },
-            contentScale = ContentScale.Crop,
+            contentScale = ContentScale.Fit,
             contentDescription = ingredient.description,
         )
         Spacer(modifier = Modifier.width(16.dp))

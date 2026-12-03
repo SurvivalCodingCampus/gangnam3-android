@@ -29,6 +29,13 @@ android {
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
         }
+        // 테스트 서버용
+        // (flavor 이름은 "test" 로 시작할 수 없어서 staging 으로 짓고, 표기만 test 로 한다)
+        create("staging") {
+            dimension = "environment"
+            applicationIdSuffix = ".test"
+            versionNameSuffix = "-test"
+        }
         create("prod") {
             dimension = "environment"
         }

@@ -149,7 +149,7 @@ fun RecipeCard(
 }
 
 @Composable
-private fun CircleBookmarkButton(
+internal fun CircleBookmarkButton(
     isBookmarked: Boolean,
     modifier: Modifier = Modifier,
     onBookmarkClick: () -> Unit,
@@ -172,7 +172,7 @@ private fun CircleBookmarkButton(
 }
 
 @Composable
-private fun CookingTimeLabel(
+internal fun CookingTimeLabel(
     cookingTimeMinutes: Int,
 ) {
     Row(
@@ -206,7 +206,7 @@ private fun CookingTimeLabel(
 }
 
 @Composable
-private fun RatingBadge(
+internal fun RatingBadge(
     rating: Double,
     modifier: Modifier = Modifier,
 ) {

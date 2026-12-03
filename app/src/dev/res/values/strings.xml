@@ -1,3 +1,5 @@
 <resources>
-    <string name="saved_recipes">Saved recipes</string>
+    <string name="app_name">RecipeApp (dev)</string>
+    <string name="search_recipes_title">Search recipes (dev)</string>
+    <string name="saved_recipes">Saved recipes (dev)</string>
 </resources>

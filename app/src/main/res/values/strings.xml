@@ -53,6 +53,14 @@
     <string name="home_recipe_minutes">%1$d Mins</string>
     <string name="home_new_recipes">New Recipes</string>
     <string name="home_new_recipe_minutes">%1$d mins</string>
+    <string name="ingredient_back">Back</string>
+    <string name="ingredient_more">More</string>
+    <string name="ingredient_reviews">(%1$s Reviews)</string>
+    <string name="ingredient_follow">Follow</string>
+    <string name="ingredient_tab_ingredient">Ingrident</string>
+    <string name="ingredient_tab_procedure">Procedure</string>
+    <string name="ingredient_serve">%1$d serve</string>
+    <string name="ingredient_items">%1$d Items</string>
     <string name="main_tab_notification">Notification</string>
     <string name="main_tab_profile">Profile</string>
     <string name="saved_recipes">Saved recipes</string>
