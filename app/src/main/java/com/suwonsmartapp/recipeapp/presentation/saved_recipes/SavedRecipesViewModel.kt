@@ -1,12 +1,7 @@
 package com.suwonsmartapp.recipeapp.presentation.saved_recipes
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
-import com.suwonsmartapp.recipeapp.RecipeApplication
 import com.suwonsmartapp.recipeapp.core.Result
 import com.suwonsmartapp.recipeapp.domain.use_case.GetSavedRecipesUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,6 +19,15 @@ class SavedRecipesViewModel(
 
     init {
         loadSaveRecipes()
+    }
+
+    fun onRecipeClick(recipeId: String) {
+
+    }
+
+    fun toggleBookmark(recipeId: String) {
+        // 저장 목록에서는 북마크 해제 = 목록에서 제거
+        removeRecipe(recipeId)
     }
 
     private fun loadSaveRecipes() {

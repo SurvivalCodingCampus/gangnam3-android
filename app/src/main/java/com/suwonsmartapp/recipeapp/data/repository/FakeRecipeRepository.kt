@@ -13,7 +13,8 @@ import kotlin.time.Duration.Companion.milliseconds
 // https://github.com/junsuk5/mock_json/blob/main/recipe/recipes.json
 class FakeRecipeRepository : RecipeRepository {
 
-    private val json = """
+    companion object {
+        const val json = """
         {
           "recipes": [
             {
@@ -287,7 +288,8 @@ class FakeRecipeRepository : RecipeRepository {
             }
           ]
         }
-    """.trimIndent()
+        """
+    }
 
     override suspend fun getRecipes(): List<Recipe> {
         // 실제 서버 통신처럼 로딩 시간을 확인한다. viewModelScope.launch

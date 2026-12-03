@@ -12,7 +12,7 @@ import com.suwonsmartapp.recipeapp.core.routing.Route
 import com.suwonsmartapp.recipeapp.presentation.home.HomeRoot
 import com.suwonsmartapp.recipeapp.presentation.notification.NotificationScreen
 import com.suwonsmartapp.recipeapp.presentation.profile.ProfileScreen
-import com.suwonsmartapp.recipeapp.presentation.saved_recipes.SavedRecipesScreen
+import com.suwonsmartapp.recipeapp.presentation.saved_recipes.SavedRecipesRoot
 
 @Composable
 fun MainRoot(
@@ -31,7 +31,7 @@ fun MainRoot(
             backStack = tabBackStack,
             entryProvider = entryProvider {
                 entry<Route.Home> { HomeRoot(onRecipeClick = onRecipeClick) }
-                entry<Route.SavedRecipes> { SavedRecipesScreen() }
+                entry<Route.SavedRecipes> { SavedRecipesRoot() }
                 entry<Route.Notification> { NotificationScreen() }
                 entry<Route.Profile> { ProfileScreen() }
             },

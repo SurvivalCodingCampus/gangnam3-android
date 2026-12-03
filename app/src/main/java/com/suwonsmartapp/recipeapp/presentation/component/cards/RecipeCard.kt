@@ -48,12 +48,13 @@ import com.suwonsmartapp.recipeapp.ui.AppTextStyles
 
 @Composable
 fun RecipeCard(
+    modifier: Modifier = Modifier,
     recipe: Recipe,
     isBookmarked: Boolean,
     onBookmarkClick: () -> Unit,
 ) {
     Box(
-        modifier = Modifier
+        modifier = modifier
             // 폭은 부모가 주는 만큼 채운다 (디자인 기준 화면 375 에서 315)
             .fillMaxWidth()
             .height(150.dp)

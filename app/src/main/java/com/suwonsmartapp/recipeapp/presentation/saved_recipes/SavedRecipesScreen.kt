@@ -1,6 +1,7 @@
 package com.suwonsmartapp.recipeapp.presentation.saved_recipes
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,26 +14,25 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import com.suwonsmartapp.recipeapp.domain.model.Recipe
+import com.suwonsmartapp.recipeapp.domain.model.RecipeCategory
+import com.suwonsmartapp.recipeapp.domain.model.UserSummary
 import com.suwonsmartapp.recipeapp.presentation.component.cards.RecipeCard
 import com.suwonsmartapp.recipeapp.ui.AppColors
 import com.suwonsmartapp.recipeapp.ui.AppTextStyles
-import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun SavedRecipesScreen(
+    state: SavedRecipesState,
     modifier: Modifier = Modifier,
-    viewModel: SavedRecipesViewModel = koinViewModel(),
+    onRecipeClick: (recipeId: String) -> Unit = {},
+    toggleBookmark: (recipeId: String) -> Unit = {},
 ) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
-
     Column(
         modifier = modifier
             .background(color = AppColors.white)
@@ -77,9 +77,14 @@ fun SavedRecipesScreen(
                     key = { it.id },
                 ) { recipe ->
                     RecipeCard(
+                        modifier = Modifier.clickable {
+                            onRecipeClick(recipe.id)
+                        },
                         recipe = recipe,
                         isBookmarked = true,
-                        onBookmarkClick = {},
+                        onBookmarkClick = {
+                            toggleBookmark(recipe.id)
+                        },
                     )
                 }
             }
@@ -90,5 +95,29 @@ fun SavedRecipesScreen(
 @Preview(showBackground = true)
 @Composable
 private fun SavedRecipesScreenPreview() {
-    SavedRecipesScreen()
+    val recipes = List(7) { index ->
+        Recipe(
+            id = (index + 1).toString(),
+            category = RecipeCategory.INDIAN,
+            title = "Traditional spare ribs baked ${index + 1}",
+            imageUrl = "https://cdn.pixabay.com/photo/2017/11/10/15/04/steak-2936531_1280.jpg",
+            videoUrl = "",
+            chef = UserSummary(
+                id = "1",
+                name = "Chef John",
+                profileImageUrl = "",
+                location = "",
+            ),
+            cookingTimeMinutes = 20,
+            rating = 4.0,
+            reviewCount = 100,
+            createAt = 1000,
+        )
+    }
+
+    SavedRecipesScreen(
+        state = SavedRecipesState(
+            recipes = recipes,
+        )
+    )
 }
