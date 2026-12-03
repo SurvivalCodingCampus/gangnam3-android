@@ -27,11 +27,21 @@ class SavedRecipesViewModel(
         loadSavedRecipes()
     }
 
-    fun onRecipeClick(recipeId: String) {
-
+    fun onAction(action: SavedRecipesAction) {
+        when(action) {
+            is SavedRecipesAction.OnRecipeClick -> onRecipeClick(action.recipeId)
+            is SavedRecipesAction.ToggleBookmark -> toggleBookmark(action.recipeId)
+        }
     }
 
-    fun toggleBookmark(recipeId: String) {
+    private fun onRecipeClick(recipeId: String) {
+        viewModelScope.launch {
+            // 상태 바꾸고 어쩌구
+            // 유즈케이스 쓰고
+        }
+    }
+
+    private fun toggleBookmark(recipeId: String) {
 
     }
 
