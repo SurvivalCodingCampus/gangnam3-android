@@ -13,11 +13,6 @@ fun SavedRecipesRoot(
 
     SavedRecipesScreen(
         state = state,
-        onRecipeClick = {
-            viewModel.onRecipeClick(it)
-        },
-        toggleBookmark = {
-            viewModel.toggleBookmark(it)
-        }
+        onAction = viewModel::onAction,
     )
 }

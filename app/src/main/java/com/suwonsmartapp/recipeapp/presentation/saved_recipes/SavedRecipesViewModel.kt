@@ -21,11 +21,21 @@ class SavedRecipesViewModel(
         loadSaveRecipes()
     }
 
-    fun onRecipeClick(recipeId: String) {
-
+    // MVI : 화면에서 일어나는 모든 이벤트를 하나의 입구로 받는다
+    fun onAction(action: SavedRecipesAction) {
+        when (action) {
+            is SavedRecipesAction.OnRecipeClick -> onRecipeClick(action.recipeId)
+            is SavedRecipesAction.ToggleBookmark -> toggleBookmark(action.recipeId)
+        }
     }
 
-    fun toggleBookmark(recipeId: String) {
+    private fun onRecipeClick(recipeId: String) {
+        viewModelScope.launch {
+            // 상태 변경, use case 호출 등
+        }
+    }
+
+    private fun toggleBookmark(recipeId: String) {
         // 저장 목록에서는 북마크 해제 = 목록에서 제거
         removeRecipe(recipeId)
     }

@@ -29,9 +29,8 @@ import com.suwonsmartapp.recipeapp.ui.AppTextStyles
 @Composable
 fun SavedRecipesScreen(
     state: SavedRecipesState,
+    onAction: (SavedRecipesAction) -> Unit,
     modifier: Modifier = Modifier,
-    onRecipeClick: (recipeId: String) -> Unit = {},
-    toggleBookmark: (recipeId: String) -> Unit = {},
 ) {
     Column(
         modifier = modifier
@@ -78,12 +77,12 @@ fun SavedRecipesScreen(
                 ) { recipe ->
                     RecipeCard(
                         modifier = Modifier.clickable {
-                            onRecipeClick(recipe.id)
+                            onAction(SavedRecipesAction.OnRecipeClick(recipe.id))
                         },
                         recipe = recipe,
                         isBookmarked = true,
                         onBookmarkClick = {
-                            toggleBookmark(recipe.id)
+                            onAction(SavedRecipesAction.ToggleBookmark(recipe.id))
                         },
                     )
                 }
@@ -118,6 +117,7 @@ private fun SavedRecipesScreenPreview() {
     SavedRecipesScreen(
         state = SavedRecipesState(
             recipes = recipes,
-        )
+        ),
+        onAction = {},
     )
 }
