@@ -16,7 +16,7 @@ class MainActivity : ComponentActivity() {
            // SplashScreen()
             // SavedRecipesScreen()
             // SearchRecipesRoot()
-            //HomeRoot()
+            // HomeRoot()
             NavigationRoot()
         }
     }

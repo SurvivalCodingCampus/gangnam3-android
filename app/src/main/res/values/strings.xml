@@ -20,6 +20,7 @@
         <item quantity="one">%1$d result</item>
         <item quantity="other">%1$d results</item>
     </plurals>
+    <string name="search_recipes_network_error">Network error. Please try again.</string>
     <string name="filter_search_title">Filter Search</string>
     <string name="filter_search_time">Time</string>
     <string name="filter_search_rate">Rate</string>
@@ -50,6 +51,8 @@
     <string name="home_category_asian">Asian</string>
     <string name="home_category_chinese">Chinese</string>
     <string name="home_recipe_minutes">%1$d Mins</string>
+    <string name="home_new_recipes">New Recipes</string>
+    <string name="home_new_recipe_minutes">%1$d mins</string>
     <string name="main_tab_notification">Notification</string>
     <string name="main_tab_profile">Profile</string>
     <string name="saved_recipes">Saved recipes</string>

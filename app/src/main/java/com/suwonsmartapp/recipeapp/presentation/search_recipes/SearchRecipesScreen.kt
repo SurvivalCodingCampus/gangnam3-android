@@ -24,15 +24,20 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.paint
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -53,12 +58,16 @@ import com.suwonsmartapp.recipeapp.ui.AppTextStyles
 
 @Composable
 fun SearchRecipesScreen(
-    state: SearchRecipesState,
-    onQueryChange: (String) -> Unit,
+    state: SearchUiState,
+    onAction: (SearchRecipesAction) -> Unit,
     onFilterClick: () -> Unit,
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+
+    // 화면이 열리면 바로 입력할 수 있게 검색창에 포커스를 준다
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
 
     val isSearching = state.query.isNotBlank() || state.filterSearchState != FilterSearchState()
 
@@ -97,9 +106,10 @@ fun SearchRecipesScreen(
             BasicTextField(
                 modifier = Modifier
                     .weight(weight = 1f)
-                    .height(height = 40.dp),
+                    .height(height = 40.dp)
+                    .focusRequester(focusRequester),
                 value = state.query,
-                onValueChange = onQueryChange,
+                onValueChange = { onAction(SearchRecipesAction.SearchKeywordChanged(it)) },
                 textStyle = AppTextStyles.smallerTextRegular.copy(color = AppColors.black1),
                 singleLine = true,
                 decorationBox = { innerTextField ->
@@ -190,7 +200,13 @@ fun SearchRecipesScreen(
                     items = state.filteredRecipes,
                     key = { it.id },
                 ) { recipe ->
-                    SearchRecipeCard(recipe = recipe)
+                    SearchRecipeCard(
+                        recipe = recipe,
+                        isBookmarked = recipe.id in state.bookmarkedIds,
+                        onBookmarkClick = {
+                            onAction(SearchRecipesAction.BookmarkToggled(recipe.id))
+                        },
+                    )
                 }
             }
         }
@@ -200,6 +216,8 @@ fun SearchRecipesScreen(
 @Composable
 private fun SearchRecipeCard(
     recipe: Recipe,
+    isBookmarked: Boolean,
+    onBookmarkClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Box(
@@ -224,6 +242,23 @@ private fun SearchRecipeCard(
             )
             .padding(all = 10.dp),
     ) {
+        Icon(
+            modifier = Modifier
+                .align(alignment = Alignment.TopStart)
+                .size(size = 20.dp)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onBookmarkClick,
+                ),
+            imageVector = if (isBookmarked) {
+                Icons.Filled.Bookmark
+            } else {
+                Icons.Outlined.BookmarkBorder
+            },
+            contentDescription = stringResource(id = R.string.recipe_bookmark),
+            tint = AppColors.white,
+        )
         Row(
             modifier = Modifier
                 .align(alignment = Alignment.TopEnd)
@@ -269,11 +304,11 @@ private fun SearchRecipeCard(
 @Composable
 private fun SearchRecipesScreenPreview() {
     SearchRecipesScreen(
-        state = SearchRecipesState(
+        state = SearchUiState(
             recipes = previewRecipes,
             filteredRecipes = previewRecipes,
         ),
-        onQueryChange = {},
+        onAction = {},
         onBackClick = {},
         onFilterClick = {},
     )
@@ -284,12 +319,13 @@ private fun SearchRecipesScreenPreview() {
 @Composable
 private fun SearchRecipesScreenSearchingPreview() {
     SearchRecipesScreen(
-        state = SearchRecipesState(
+        state = SearchUiState(
             recipes = previewRecipes,
             filteredRecipes = previewRecipes,
             query = "Jollof rice",
+            bookmarkedIds = setOf("1"),
         ),
-        onQueryChange = {},
+        onAction = {},
         onBackClick = {},
         onFilterClick = {},
     )

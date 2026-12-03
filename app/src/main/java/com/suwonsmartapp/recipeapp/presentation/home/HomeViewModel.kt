@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.suwonsmartapp.recipeapp.RecipeApplication
+import com.suwonsmartapp.recipeapp.domain.repository.BookmarkRepository
 import com.suwonsmartapp.recipeapp.domain.repository.RecipeRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -15,6 +16,7 @@ import kotlinx.coroutines.launch
 
 class HomeViewModel constructor(
     private val recipeRepository: RecipeRepository,
+    private val bookmarkRepository: BookmarkRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(HomeState())
@@ -25,6 +27,12 @@ class HomeViewModel constructor(
             val recipes = recipeRepository.getRecipes()
             _state.update { it.copy(recipes = recipes) }
         }
+        // 북마크는 저장소가 원본이다 (Search, Saved 화면과 공유)
+        viewModelScope.launch {
+            bookmarkRepository.bookmarkedIds.collect { ids ->
+                _state.update { it.copy(bookmarkedIds = ids) }
+            }
+        }
     }
 
     fun onSelectCategory(category: RecipeCategory) {
@@ -32,17 +40,17 @@ class HomeViewModel constructor(
     }
 
     fun onBookmarkClick(recipeId: String) {
-        _state.update {
-            val ids = it.bookmarkedIds
-            it.copy(bookmarkedIds = if (recipeId in ids) ids - recipeId else ids + recipeId)
-        }
+        bookmarkRepository.toggle(recipeId)
     }
 
     companion object {
         val Factory = viewModelFactory {
             initializer {
                 val application = this[APPLICATION_KEY] as RecipeApplication
-                HomeViewModel(application.recipeRepository)
+                HomeViewModel(
+                    recipeRepository = application.recipeRepository,
+                    bookmarkRepository = application.bookmarkRepository,
+                )
             }
         }
     }

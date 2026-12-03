@@ -14,6 +14,10 @@ data class HomeState(
             RecipeCategory.All -> recipes
             is RecipeCategory.Cuisine -> recipes.filter { it.category == category.dataCategory }
         }
+
+    // New Recipes : 최근에 등록한 순서 (카테고리 필터와 무관)
+    val newRecipes: List<Recipe>
+        get() = recipes.sortedByDescending { it.createAt }
 }
 
 // 홈 화면의 카테고리 탭

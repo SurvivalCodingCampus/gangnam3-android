@@ -17,6 +17,7 @@ import com.suwonsmartapp.recipeapp.presentation.saved_recipes.SavedRecipesRoot
 @Composable
 fun MainRoot(
     onRecipeClick: (String) -> Unit = {},
+    onSearchClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val tabBackStack = rememberNavBackStack(Route.Home)
@@ -30,7 +31,12 @@ fun MainRoot(
             modifier = contentModifier,
             backStack = tabBackStack,
             entryProvider = entryProvider {
-                entry<Route.Home> { HomeRoot(onRecipeClick = onRecipeClick) }
+                entry<Route.Home> {
+                    HomeRoot(
+                        onRecipeClick = onRecipeClick,
+                        onSearchClick = onSearchClick,
+                    )
+                }
                 entry<Route.SavedRecipes> { SavedRecipesRoot() }
                 entry<Route.Notification> { NotificationScreen() }
                 entry<Route.Profile> { ProfileScreen() }

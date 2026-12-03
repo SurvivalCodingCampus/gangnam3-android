@@ -4,9 +4,11 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -46,16 +48,16 @@ fun HomeRecipeCard(
     onBookmarkClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Box(
-        modifier = modifier
-            .width(width = 150.dp)
-            .height(height = 231.dp),
-    ) {
+    // 카드 크기는 부모가 정한다 (디자인 기준 150 x 231)
+    // 사진 크기와 위치는 카드 폭에 비례해서 계산한다
+    BoxWithConstraints(modifier = modifier) {
+        val imageSize = maxWidth * IMAGE_WIDTH_RATIO
+
         Box(
             modifier = Modifier
-                .align(alignment = Alignment.BottomCenter)
-                .fillMaxWidth()
-                .height(height = 176.dp)
+                .fillMaxSize()
+                // 사진의 아래쪽 절반만 회색 카드와 겹친다
+                .padding(top = imageSize / 2)
                 .clip(shape = RoundedCornerShape(size = 12.dp))
                 .background(color = AppColors.gray4.copy(alpha = 0.5f))
                 .padding(all = 10.dp),
@@ -63,7 +65,7 @@ fun HomeRecipeCard(
             Text(
                 modifier = Modifier
                     .align(alignment = Alignment.TopCenter)
-                    .padding(top = 56.dp),
+                    .padding(top = imageSize / 2),
                 text = recipe.title,
                 style = AppTextStyles.smallTextBold,
                 color = AppColors.gray1,
@@ -77,6 +79,7 @@ fun HomeRecipeCard(
                     style = AppTextStyles.smallerTextRegular,
                     color = AppColors.gray3,
                 )
+                Spacer(modifier = Modifier.height(height = 5.dp))
                 Text(
                     text = stringResource(id = R.string.home_recipe_minutes, recipe.cookingTimeMinutes),
                     style = AppTextStyles.smallerTextBold,
@@ -91,15 +94,18 @@ fun HomeRecipeCard(
                     .background(color = AppColors.white)
                     .clickable(onClick = onBookmarkClick)
                     .padding(all = 4.dp),
-                painter = painterResource(id = R.drawable.bookmark),
+                // 디자인 : 북마크 전에는 초록 테두리, 북마크하면 속이 채워진다
+                painter = painterResource(
+                    id = if (isBookmarked) R.drawable.ic_bookmark_filled else R.drawable.bookmark,
+                ),
                 contentDescription = stringResource(id = R.string.recipe_bookmark),
-                tint = if (isBookmarked) AppColors.primary80 else AppColors.gray3,
+                tint = if (isBookmarked) AppColors.primary100 else AppColors.primary80,
             )
         }
         Image(
             modifier = Modifier
                 .align(alignment = Alignment.TopCenter)
-                .size(size = 110.dp)
+                .size(size = imageSize)
                 .clip(shape = CircleShape),
             painter = rememberAsyncImagePainter(
                 model = recipe.imageUrl,
@@ -112,7 +118,7 @@ fun HomeRecipeCard(
         Row(
             modifier = Modifier
                 .align(alignment = Alignment.TopEnd)
-                .offset(y = 30.dp)
+                .offset(y = imageSize * RATING_OFFSET_RATIO)
                 .background(
                     color = AppColors.secondary20,
                     shape = RoundedCornerShape(size = 20.dp),
@@ -137,11 +143,18 @@ fun HomeRecipeCard(
     }
 }
 
+// 디자인 기준 : 카드 폭 150 에 사진 지름 110, 별점 배지는 위에서 30
+private const val IMAGE_WIDTH_RATIO = 110f / 150f
+private const val RATING_OFFSET_RATIO = 30f / 110f
+
 @Preview(showBackground = true)
 @Composable
 private fun HomeRecipeCardPreview() {
     var isBookmarked by remember { mutableStateOf(false) }
     HomeRecipeCard(
+        modifier = Modifier
+            .width(width = 150.dp)
+            .height(height = 231.dp),
         isBookmarked = isBookmarked,
         onBookmarkClick = { isBookmarked = !isBookmarked },
         recipe = Recipe(

@@ -9,13 +9,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,7 +28,6 @@ import com.suwonsmartapp.recipeapp.R
 import com.suwonsmartapp.recipeapp.presentation.component.buttons.SmallButton
 import com.suwonsmartapp.recipeapp.ui.AppColors
 import com.suwonsmartapp.recipeapp.ui.AppTextStyles
-import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -37,9 +36,9 @@ fun FilterSearchBottomSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
     initialState: FilterSearchState = FilterSearchState(),
+    // 닫는 시점은 밖(Root)에서 SideEffect 를 받고 정하므로 상태를 밖에서 받는다
+    sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val scope = rememberCoroutineScope()
     var filterState by remember { mutableStateOf(initialState) }
 
     ModalBottomSheet(
@@ -52,15 +51,8 @@ fun FilterSearchBottomSheet(
         FilterSearchContent(
             state = filterState,
             onStateChange = { filterState = it },
-            onFilterClick = {
-                onFilterClick(filterState)
-                scope.launch { sheetState.hide() }
-                    .invokeOnCompletion {
-                        if (!sheetState.isVisible) {
-                            onDismissRequest()
-                        }
-                    }
-            },
+            // 여기서는 닫지 않는다 : ViewModel 이 CloseBottomSheet 를 보내면 Root 가 닫는다
+            onFilterClick = { onFilterClick(filterState) },
         )
     }
     }

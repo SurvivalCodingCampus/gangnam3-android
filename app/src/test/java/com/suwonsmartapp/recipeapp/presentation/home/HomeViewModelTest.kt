@@ -1,5 +1,6 @@
 package com.suwonsmartapp.recipeapp.presentation.home
 
+import com.suwonsmartapp.recipeapp.data.repository.BookmarkRepositoryImpl
 import com.suwonsmartapp.recipeapp.domain.model.Recipe
 import com.suwonsmartapp.recipeapp.domain.model.RecipeCategory as DataRecipeCategory
 import com.suwonsmartapp.recipeapp.domain.model.UserSummary
@@ -35,7 +36,7 @@ class HomeViewModelTest {
 
     @Test
     fun `초기에는 All이 선택되고 모든 레시피를 표시한다`() {
-        val viewModel = HomeViewModel(fakeRepository)
+        val viewModel = HomeViewModel(fakeRepository, BookmarkRepositoryImpl())
 
         val state = viewModel.state.value
         assertEquals(RecipeCategory.All, state.selectedCategory)
@@ -44,7 +45,7 @@ class HomeViewModelTest {
 
     @Test
     fun `카테고리를 선택하면 해당 카테고리 레시피만 표시한다`() {
-        val viewModel = HomeViewModel(fakeRepository)
+        val viewModel = HomeViewModel(fakeRepository, BookmarkRepositoryImpl())
 
         viewModel.onSelectCategory(RecipeCategory.Asian)
 
@@ -55,7 +56,7 @@ class HomeViewModelTest {
 
     @Test
     fun `해당하는 레시피가 없는 카테고리는 빈 목록을 표시한다`() {
-        val viewModel = HomeViewModel(fakeRepository)
+        val viewModel = HomeViewModel(fakeRepository, BookmarkRepositoryImpl())
 
         viewModel.onSelectCategory(RecipeCategory.Italian)
 
@@ -64,7 +65,7 @@ class HomeViewModelTest {
 
     @Test
     fun `북마크를 클릭하면 활성과 비활성이 전환된다`() {
-        val viewModel = HomeViewModel(fakeRepository)
+        val viewModel = HomeViewModel(fakeRepository, BookmarkRepositoryImpl())
         assertEquals(emptySet<String>(), viewModel.state.value.bookmarkedIds)
 
         viewModel.onBookmarkClick(indianRecipe.id)

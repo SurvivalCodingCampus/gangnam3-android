@@ -3,6 +3,8 @@ package com.suwonsmartapp.recipeapp.presentation.saved_recipes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.suwonsmartapp.recipeapp.core.Result
+import com.suwonsmartapp.recipeapp.domain.model.Recipe
+import com.suwonsmartapp.recipeapp.domain.repository.BookmarkRepository
 import com.suwonsmartapp.recipeapp.domain.use_case.GetSavedRecipesUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -11,6 +13,7 @@ import kotlinx.coroutines.launch
 
 class SavedRecipesViewModel(
     private val getSavedRecipesUseCase: GetSavedRecipesUseCase,
+    private val bookmarkRepository: BookmarkRepository,
 ) : ViewModel() {
 
     // 상태 캡슐화 : 외부에는 읽기 전용 StateFlow 로 내보낸다
@@ -40,6 +43,19 @@ class SavedRecipesViewModel(
         removeRecipe(recipeId)
     }
 
+    // 전체 레시피 중 북마크한 것만 보여준다
+    // 다른 화면에서 북마크가 바뀌면 여기 목록도 같이 바뀐다
+    private suspend fun observeBookmarks(allRecipes: List<Recipe>) {
+        bookmarkRepository.bookmarkedIds.collect { ids ->
+            _state.update { state ->
+                state.copy(
+                    recipes = allRecipes.filter { it.id in ids },
+                    isLoading = false,
+                )
+            }
+        }
+    }
+
     private fun loadSaveRecipes() {
         viewModelScope.launch {
             _state.update {
@@ -58,14 +74,7 @@ class SavedRecipesViewModel(
                 }
 
                 is Result.Success -> {
-                    val recipes = result.value
-
-                    _state.update {
-                        it.copy(
-                            recipes = recipes,
-                            isLoading = false,
-                        )
-                    }
+                    observeBookmarks(allRecipes = result.value)
                 }
             }
         }
@@ -73,8 +82,8 @@ class SavedRecipesViewModel(
 
     // 북마크 해제 : 저장 목록에서 제거
     fun removeRecipe(recipeId: String) {
-        _state.update { state ->
-            state.copy(recipes = state.recipes.filterNot { it.id == recipeId })
+        if (recipeId in bookmarkRepository.bookmarkedIds.value) {
+            bookmarkRepository.toggle(recipeId)
         }
     }
 }
