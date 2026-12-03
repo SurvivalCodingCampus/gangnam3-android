@@ -28,20 +28,14 @@ android {
             dimension = "environment"
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
-            resValue("string", "app_name", "RecipeApp (dev)")
-            buildConfigField("String", "FLAVOR_LABEL", "\"dev\"")
         }
         create("staging") {
             dimension = "environment"
             applicationIdSuffix = ".test"
             versionNameSuffix = "-test"
-            resValue("string", "app_name", "RecipeApp (test)")
-            buildConfigField("String", "FLAVOR_LABEL", "\"test\"")
         }
         create("prod") {
             dimension = "environment"
-            resValue("string", "app_name", "RecipeApp")
-            buildConfigField("String", "FLAVOR_LABEL", "\"\"") // prod는 표기 없음
         }
     }
 
@@ -59,8 +53,6 @@ android {
     }
     buildFeatures {
         compose = true
-        buildConfig = true
-        resValues = true
     }
     testOptions {
         unitTests.all {

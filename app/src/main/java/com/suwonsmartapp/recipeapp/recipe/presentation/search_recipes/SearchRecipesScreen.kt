@@ -33,12 +33,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
-import com.suwonsmartapp.recipeapp.BuildConfig
+import com.suwonsmartapp.recipeapp.R
 import com.suwonsmartapp.recipeapp.core.presentation.component.input.SearchField
 import com.suwonsmartapp.recipeapp.core.presentation.theme.AppColors
 import com.suwonsmartapp.recipeapp.core.presentation.theme.AppTextStyles
@@ -100,7 +101,7 @@ fun SearchRecipesScreen(
                 tint = AppColors.black1,
             )
             Text(
-                text = searchTitle,
+                text = stringResource(R.string.search_recipes),
                 color = AppColors.label,
                 style = AppTextStyles.mediumTextBold,
                 textAlign = TextAlign.Center,
@@ -201,10 +202,6 @@ fun SearchRecipesScreen(
         )
     }
 }
-
-// 빌드 변형 표기 (dev: "Search recipes (dev)", staging: "Search recipes (test)", prod: 표기 없음)
-private val searchTitle: String =
-    if (BuildConfig.FLAVOR_LABEL.isEmpty()) "Search recipes" else "Search recipes (${BuildConfig.FLAVOR_LABEL})"
 
 @Composable
 private fun RecipeGrid(
