@@ -20,6 +20,31 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // 빌드 변형: dev(Mock) / staging(테스트 서버) / prod(실서버)
+    // flavor 이름은 test로 시작할 수 없어서 테스트 서버용은 staging으로 둠
+    flavorDimensions += "environment"
+    productFlavors {
+        create("dev") {
+            dimension = "environment"
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+            resValue("string", "app_name", "RecipeApp (dev)")
+            buildConfigField("String", "FLAVOR_LABEL", "\"dev\"")
+        }
+        create("staging") {
+            dimension = "environment"
+            applicationIdSuffix = ".test"
+            versionNameSuffix = "-test"
+            resValue("string", "app_name", "RecipeApp (test)")
+            buildConfigField("String", "FLAVOR_LABEL", "\"test\"")
+        }
+        create("prod") {
+            dimension = "environment"
+            resValue("string", "app_name", "RecipeApp")
+            buildConfigField("String", "FLAVOR_LABEL", "\"\"") // prod는 표기 없음
+        }
+    }
+
     buildTypes {
         release {
             optimization {
@@ -34,6 +59,8 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
+        resValues = true
     }
     testOptions {
         unitTests.all {
