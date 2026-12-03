@@ -29,14 +29,16 @@ import org.koin.dsl.bind
 import org.koin.dsl.module
 
 val repositoryModule = module {
-    // bind 인터페이스 이름으로도 찾을 수 있게 해줌
-    singleOf(::FakeRecipeDataSource) bind RecipeDataSource::class
-    singleOf(::FakeBookmarkDataSource) bind BookmarkDataSource::class
-    singleOf(::FakeIngredientDataSource) bind IngredientDataSource::class
-    singleOf(::FakeProcedureDataSource) bind ProcedureDataSource::class
-    singleOf(::FakeUserDataSource) bind UserDataSource::class
-    singleOf(::FakeAuthDataSource) bind AuthDataSource::class
+    // Fake는 생성자 기본값(statusCode, json)을 써야 해서 직접 생성
+    // singleOf는 기본값을 무시하고 모든 파라미터를 get()으로 찾으려다 크래시남
+    single<RecipeDataSource> { FakeRecipeDataSource() }
+    single<BookmarkDataSource> { FakeBookmarkDataSource() }
+    single<IngredientDataSource> { FakeIngredientDataSource() }
+    single<ProcedureDataSource> { FakeProcedureDataSource() }
+    single<UserDataSource> { FakeUserDataSource() }
+    single<AuthDataSource> { FakeAuthDataSource() }
 
+    // bind 인터페이스 이름으로도 찾을 수 있게 해줌
     singleOf(::RecipeRepositoryImpl) bind RecipeRepository::class
     singleOf(::BookmarkRepositoryImpl) bind BookmarkRepository::class
     singleOf(::IngredientRepositoryImpl) bind IngredientRepository::class

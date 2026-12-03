@@ -20,6 +20,7 @@ import com.suwonsmartapp.recipeapp.core.presentation.main.MainScreen
 import com.suwonsmartapp.recipeapp.recipe.presentation.home.HomeScreenRoot
 import com.suwonsmartapp.recipeapp.recipe.presentation.recipe_detail.RecipeDetailScreenRoot
 import com.suwonsmartapp.recipeapp.recipe.presentation.saved_recipes.SavedRecipesScreenRoot
+import com.suwonsmartapp.recipeapp.recipe.presentation.search_recipes.SearchRecipesScreenRoot
 
 @Composable
 fun NavigationRoot(
@@ -76,7 +77,16 @@ fun NavigationRoot(
                                 }
                             },
                             entryProvider = entryProvider {
-                                entry<Route.Home> { HomeScreenRoot() }
+                                entry<Route.Home> {
+                                    HomeScreenRoot(
+                                        onSearchClick = {
+                                            // 검색은 탭 밖(바깥 스택)에 push, 연타 방지
+                                            if (topLevelBackStack.lastOrNull() !is Route.SearchRecipes) {
+                                                topLevelBackStack.add(Route.SearchRecipes)
+                                            }
+                                        },
+                                    )
+                                }
                                 entry<Route.SavedRecipes> {
                                     SavedRecipesScreenRoot(
                                         onRecipeClick = { recipeId ->
@@ -91,6 +101,11 @@ fun NavigationRoot(
                             },
                         )
                     },
+                )
+            }
+            entry<Route.SearchRecipes> {
+                SearchRecipesScreenRoot(
+                    onBackClick = { topLevelBackStack.removeLastOrNull() },
                 )
             }
             entry<Route.RecipeDetail> { key ->

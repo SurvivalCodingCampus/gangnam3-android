@@ -68,12 +68,33 @@ class SearchRecipesScreenViewModel(
         }
     }
 
-    fun onQueryChange(query: String) {
-        _state.update { it.copy(query = query) }
-    }
+    // 화면의 모든 이벤트는 여기 한 곳으로 들어옴
+    fun onAction(action: SearchRecipesAction) {
+        when (action) {
+            is SearchRecipesAction.SearchKeywordChanged -> {
+                _state.update { it.copy(query = action.query) }
+            }
 
-    fun onFilterChange(filter: FilterSearchState) {
-        _state.update { it.copy(filter = filter) }
+            is SearchRecipesAction.FilterApplied -> {
+                val filter = FilterSearchState(
+                    time = action.time,
+                    rate = action.minRate,
+                    category = action.category,
+                )
+                _state.update { it.copy(filter = filter, isFilterSheetVisible = false) }
+            }
+
+            SearchRecipesAction.FilterClick -> {
+                _state.update { it.copy(isFilterSheetVisible = true) }
+            }
+
+            SearchRecipesAction.FilterDismissed -> {
+                _state.update { it.copy(isFilterSheetVisible = false) }
+            }
+
+            // 네비게이션은 Root에서 처리
+            SearchRecipesAction.BackClick -> Unit
+        }
     }
 
     private fun updateRecipes(result: Result<List<Recipe>, NetworkError>) {

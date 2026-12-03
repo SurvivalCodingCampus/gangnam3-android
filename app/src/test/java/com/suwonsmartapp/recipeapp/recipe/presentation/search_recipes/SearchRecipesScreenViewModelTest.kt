@@ -58,7 +58,7 @@ class SearchRecipesScreenViewModelTest {
     fun `검색어를 바꾸면 state의 query가 바로 바뀐다`() = runTest {
         val viewModel = SearchRecipesScreenViewModel(repository)
 
-        viewModel.onQueryChange("chicken")
+        viewModel.onAction(SearchRecipesAction.SearchKeywordChanged("chicken"))
 
         assertThat(viewModel.state.value.query).isEqualTo("chicken")
     }
@@ -68,7 +68,7 @@ class SearchRecipesScreenViewModelTest {
         val viewModel = SearchRecipesScreenViewModel(repository)
         advanceUntilIdle()
 
-        viewModel.onQueryChange("chicken")
+        viewModel.onAction(SearchRecipesAction.SearchKeywordChanged("chicken"))
         advanceUntilIdle()
 
         assertThat(viewModel.state.value.recipes().map { it.name })
@@ -83,7 +83,7 @@ class SearchRecipesScreenViewModelTest {
         val viewModel = SearchRecipesScreenViewModel(repository)
         advanceUntilIdle()
 
-        viewModel.onQueryChange("  chicken  ")
+        viewModel.onAction(SearchRecipesAction.SearchKeywordChanged("  chicken  "))
         advanceUntilIdle()
 
         assertThat(viewModel.state.value.recipes()).hasSize(2)
@@ -94,7 +94,7 @@ class SearchRecipesScreenViewModelTest {
         val viewModel = SearchRecipesScreenViewModel(repository)
         advanceUntilIdle()
 
-        viewModel.onQueryChange("chicken")
+        viewModel.onAction(SearchRecipesAction.SearchKeywordChanged("chicken"))
         advanceTimeBy(400.milliseconds)
 
         // 아직 debounce 대기 중이라 이전 결과 그대로
@@ -106,9 +106,9 @@ class SearchRecipesScreenViewModelTest {
         val viewModel = SearchRecipesScreenViewModel(repository)
         advanceUntilIdle()
 
-        viewModel.onQueryChange("s")
+        viewModel.onAction(SearchRecipesAction.SearchKeywordChanged("s"))
         advanceTimeBy(300.milliseconds)
-        viewModel.onQueryChange("sushi")
+        viewModel.onAction(SearchRecipesAction.SearchKeywordChanged("sushi"))
         advanceUntilIdle()
 
         assertThat(viewModel.state.value.recipes().map { it.name })
@@ -120,7 +120,7 @@ class SearchRecipesScreenViewModelTest {
         val viewModel = SearchRecipesScreenViewModel(repository)
         advanceUntilIdle()
 
-        viewModel.onFilterChange(FilterSearchState(category = FilterCategory.CHINESE))
+        viewModel.onAction(SearchRecipesAction.FilterApplied(time = FilterTime.ALL, minRate = null, category = FilterCategory.CHINESE))
         advanceUntilIdle()
 
         assertThat(viewModel.state.value.recipes())
@@ -133,7 +133,7 @@ class SearchRecipesScreenViewModelTest {
         val viewModel = SearchRecipesScreenViewModel(repository)
         advanceUntilIdle()
 
-        viewModel.onFilterChange(FilterSearchState(rate = FilterRate.FIVE))
+        viewModel.onAction(SearchRecipesAction.FilterApplied(time = FilterTime.ALL, minRate = FilterRate.FIVE, category = FilterCategory.ALL))
         advanceUntilIdle()
 
         assertThat(viewModel.state.value.recipes())
@@ -146,7 +146,7 @@ class SearchRecipesScreenViewModelTest {
         val viewModel = SearchRecipesScreenViewModel(repository)
         advanceUntilIdle()
 
-        viewModel.onFilterChange(FilterSearchState(time = FilterTime.NEWEST))
+        viewModel.onAction(SearchRecipesAction.FilterApplied(time = FilterTime.NEWEST, minRate = null, category = FilterCategory.ALL))
         advanceUntilIdle()
 
         assertThat(viewModel.state.value.recipes().map { it.id })
@@ -158,8 +158,8 @@ class SearchRecipesScreenViewModelTest {
         val viewModel = SearchRecipesScreenViewModel(repository)
         advanceUntilIdle()
 
-        viewModel.onQueryChange("rice")
-        viewModel.onFilterChange(FilterSearchState(category = FilterCategory.CHINESE))
+        viewModel.onAction(SearchRecipesAction.SearchKeywordChanged("rice"))
+        viewModel.onAction(SearchRecipesAction.FilterApplied(time = FilterTime.ALL, minRate = null, category = FilterCategory.CHINESE))
         advanceUntilIdle()
 
         assertThat(viewModel.state.value.recipes().map { it.name })
@@ -171,8 +171,8 @@ class SearchRecipesScreenViewModelTest {
         val viewModel = SearchRecipesScreenViewModel(repository)
         advanceUntilIdle()
 
-        viewModel.onQueryChange("chicken")
-        viewModel.onFilterChange(FilterSearchState(category = FilterCategory.CHINESE))
+        viewModel.onAction(SearchRecipesAction.SearchKeywordChanged("chicken"))
+        viewModel.onAction(SearchRecipesAction.FilterApplied(time = FilterTime.ALL, minRate = null, category = FilterCategory.CHINESE))
         advanceUntilIdle()
 
         val state = viewModel.state.value
@@ -189,6 +189,27 @@ class SearchRecipesScreenViewModelTest {
         advanceUntilIdle()
 
         assertThat(viewModel.state.value.result).isEqualTo(SearchResult.Error("서버 문제"))
+    }
+
+    @Test
+    fun `필터 버튼을 누르면 하단 시트가 열리고, 닫으면 닫힌다`() = runTest {
+        val viewModel = SearchRecipesScreenViewModel(repository)
+
+        viewModel.onAction(SearchRecipesAction.FilterClick)
+        assertThat(viewModel.state.value.isFilterSheetVisible).isTrue()
+
+        viewModel.onAction(SearchRecipesAction.FilterDismissed)
+        assertThat(viewModel.state.value.isFilterSheetVisible).isFalse()
+    }
+
+    @Test
+    fun `필터를 적용하면 하단 시트가 닫힌다`() = runTest {
+        val viewModel = SearchRecipesScreenViewModel(repository)
+
+        viewModel.onAction(SearchRecipesAction.FilterClick)
+        viewModel.onAction(SearchRecipesAction.FilterApplied(time = FilterTime.ALL, minRate = null, category = FilterCategory.CHINESE))
+
+        assertThat(viewModel.state.value.isFilterSheetVisible).isFalse()
     }
 
     // Success일 때 레시피 목록을 꺼냄 (Success가 아니면 테스트 실패)

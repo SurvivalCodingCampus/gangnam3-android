@@ -9,6 +9,8 @@ data class SearchUiState(
     val filter: FilterSearchState = FilterSearchState(),
     // 화면에 들어오자마자 검색을 시작하므로 처음엔 Loading
     val result: SearchResult = SearchResult.Loading,
+    // 필터 하단 시트 표시 여부
+    val isFilterSheetVisible: Boolean = false,
 )
 
 // 검색 결과 (한 번에 하나의 상태만 가능)
