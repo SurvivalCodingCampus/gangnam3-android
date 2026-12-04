@@ -3,6 +3,7 @@ package com.suwonsmartapp.recipeapp.recipe.presentation.search_recipes
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.suwonsmartapp.recipeapp.core.network.NetworkError
 import com.suwonsmartapp.recipeapp.core.network.Result
 import com.suwonsmartapp.recipeapp.core.network.toMessage
@@ -11,8 +12,10 @@ import com.suwonsmartapp.recipeapp.recipe.domain.repositories.RecipeRepository
 import com.suwonsmartapp.recipeapp.recipe.presentation.model.FilterCategory
 import com.suwonsmartapp.recipeapp.recipe.presentation.model.FilterTime
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
@@ -27,6 +30,9 @@ class SearchRecipesScreenViewModel(
 ) : ViewModel() {
     private val _state = MutableStateFlow(SearchUiState())
     val state: StateFlow<SearchUiState> = _state.asStateFlow()
+
+    private val _event = MutableSharedFlow<SearchRecipesEvent>()
+    val event = _state.asSharedFlow()
 
     init {
         observeSearch()
@@ -86,10 +92,17 @@ class SearchRecipesScreenViewModel(
 
             SearchRecipesAction.FilterClick -> {
                 _state.update { it.copy(isFilterSheetVisible = true) }
+
+                viewModelScope.launch {
+                    _event.emit(SearchRecipesEvent.FilterAccept)
+                }
             }
 
             SearchRecipesAction.FilterDismissed -> {
                 _state.update { it.copy(isFilterSheetVisible = false) }
+                viewModelScope.launch {
+                    _event.emit(SearchRecipesEvent.FilterCancel)
+                }
             }
 
             // 네비게이션은 Root에서 처리

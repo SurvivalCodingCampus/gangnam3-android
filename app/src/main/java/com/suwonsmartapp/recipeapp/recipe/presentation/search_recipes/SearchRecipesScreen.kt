@@ -27,6 +27,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,17 +55,47 @@ fun SearchRecipesScreenRoot(
     viewModel: SearchRecipesScreenViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    // TODO: 스낵바 스캐폴드 넣기
+
+    val onAction: (SearchRecipesAction) -> Unit = { action ->
+        when (action) {
+            // 네비게이션은 Root가 처리
+            SearchRecipesAction.BackClick -> onBackClick()
+            else -> viewModel.onAction(action)
+        }
+    }
 
     SearchRecipesScreen(
         state = state,
-        onAction = { action ->
-            when (action) {
-                // 네비게이션은 Root가 처리
-                SearchRecipesAction.BackClick -> onBackClick()
-                else -> viewModel.onAction(action)
-            }
-        },
+        onAction = onAction,
     )
+
+    // 필터 하단 시트는 Screen 밖(Root)에 둠 -> Screen은 화면만 그려서 테스트/프리뷰가 쉬움
+    // 표시 여부는 여전히 state가 결정
+    if (state.isFilterSheetVisible) {
+        LaunchedEffect(viewModel.event) {
+            viewModel.event.collect { event ->
+                when (event) {
+                    is SearchRecipesEvent.FilterAccept -> {
+
+                    }
+                }
+            }
+        }
+        FilterSearchBottomSheet(
+            initialState = state.filter,
+            onFilterClick = { filter ->
+                onAction(
+                    SearchRecipesAction.FilterApplied(
+                        time = filter.time,
+                        minRate = filter.rate,
+                        category = filter.category,
+                    ),
+                )
+            },
+            onDismissRequest = { onAction(SearchRecipesAction.FilterDismissed) },
+        )
+    }
 }
 
 // 화면만 그리는 Screen (상태 없음)
@@ -183,23 +214,6 @@ fun SearchRecipesScreen(
 
             is SearchResult.Success -> RecipeGrid(recipes = result.recipes)
         }
-    }
-
-    // 필터 하단 시트 (표시 여부도 state가 결정)
-    if (state.isFilterSheetVisible) {
-        FilterSearchBottomSheet(
-            initialState = state.filter,
-            onFilterClick = { filter ->
-                onAction(
-                    SearchRecipesAction.FilterApplied(
-                        time = filter.time,
-                        minRate = filter.rate,
-                        category = filter.category,
-                    ),
-                )
-            },
-            onDismissRequest = { onAction(SearchRecipesAction.FilterDismissed) },
-        )
     }
 }
 
