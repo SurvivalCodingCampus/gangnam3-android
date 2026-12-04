@@ -27,7 +27,6 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,6 +45,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
 import com.suwonsmartapp.recipeapp.R
 import com.suwonsmartapp.recipeapp.core.presentation.component.input.SearchField
+import com.suwonsmartapp.recipeapp.core.presentation.component.snackbar.AppSnackbarHost
 import com.suwonsmartapp.recipeapp.core.presentation.theme.AppColors
 import com.suwonsmartapp.recipeapp.core.presentation.theme.AppTextStyles
 import com.suwonsmartapp.recipeapp.recipe.domain.entities.Recipe
@@ -79,17 +79,11 @@ fun SearchRecipesScreenRoot(
         }
     }
 
-    Scaffold(
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        containerColor = AppColors.white,
-        contentWindowInsets = WindowInsets.safeDrawing, // 기존 safeDrawingPadding과 같은 여백
-    ) { innerPadding ->
-        SearchRecipesScreen(
-            modifier = Modifier.padding(innerPadding),
-            state = state,
-            onAction = onAction,
-        )
-    }
+    SearchRecipesScreen(
+        state = state,
+        onAction = onAction,
+        snackbarHostState = snackbarHostState,
+    )
 
     // 필터 하단 시트는 Screen 밖(Root)에 둠 -> Screen은 화면만 그려서 테스트/프리뷰가 쉬움
     // 표시 여부는 여전히 state가 결정
@@ -113,6 +107,28 @@ fun SearchRecipesScreenRoot(
 // 화면만 그리는 Screen (상태 없음)
 @Composable
 fun SearchRecipesScreen(
+    state: SearchUiState,
+    onAction: (SearchRecipesAction) -> Unit,
+    modifier: Modifier = Modifier,
+    // 밖에서 넘겨받음 -> Root는 이벤트로, 테스트/프리뷰는 직접 showSnackbar 호출 가능
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+) {
+    Scaffold(
+        modifier = modifier,
+        snackbarHost = { AppSnackbarHost(hostState = snackbarHostState) },
+        containerColor = AppColors.white,
+        contentWindowInsets = WindowInsets.safeDrawing, // 시스템 바/키보드 영역 피하기
+    ) { innerPadding ->
+        SearchRecipesContent(
+            modifier = Modifier.padding(innerPadding),
+            state = state,
+            onAction = onAction,
+        )
+    }
+}
+
+@Composable
+private fun SearchRecipesContent(
     state: SearchUiState,
     onAction: (SearchRecipesAction) -> Unit,
     modifier: Modifier = Modifier,
@@ -289,6 +305,22 @@ private fun SearchRecipesScreenResultPreview() {
         onAction = { action ->
             if (action is SearchRecipesAction.SearchKeywordChanged) query = action.query
         },
+    )
+}
+
+// 스낵바가 뜬 화면 (Interactive 모드나 기기에서 실행하면 보임)
+@Preview(showBackground = true, name = "Snackbar")
+@Composable
+private fun SearchRecipesScreenSnackbarPreview() {
+    val snackbarHostState = remember { SnackbarHostState() }
+    LaunchedEffect(Unit) {
+        snackbarHostState.showSnackbar("필터가 적용되었습니다")
+    }
+
+    SearchRecipesScreen(
+        state = SearchUiState(result = SearchResult.Success(previewRecipes)),
+        onAction = {},
+        snackbarHostState = snackbarHostState,
     )
 }
 
