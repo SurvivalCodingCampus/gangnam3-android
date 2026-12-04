@@ -1,0 +1,53 @@
+package com.example.gangnam3.presentation.ingredient
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.gangnam3.core.util.Result
+import com.example.gangnam3.domain.use_case.GetRecipeWithIngredientsUseCase
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+class IngredientViewModel(
+    private val recipeId: Int,
+    private val getRecipeWithIngredientsUseCase: GetRecipeWithIngredientsUseCase
+) : ViewModel() {
+
+    private val _state = MutableStateFlow(IngredientState(isLoading = true))
+    val state: StateFlow<IngredientState> = _state.asStateFlow()
+
+    init {
+        loadRecipeById()
+    }
+
+    fun loadRecipeById() {
+        viewModelScope.launch {
+            _state.update { it.copy(isLoading = true, errorMessage = null) }
+            when (val result = getRecipeWithIngredientsUseCase.execute(recipeId)) {
+                is Result.Success -> {
+                    _state.update {
+                        it.copy(
+                            recipe = result.data.recipe,
+                            ingredients = result.data.ingredients,
+                            isLoading = false
+                        )
+                    }
+                }
+                is Result.Error -> {
+                    _state.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = result.message
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    fun onFollowClick() {
+        _state.update { it.copy(isFollowing = !it.isFollowing) }
+    }
+}
