@@ -7,13 +7,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -25,6 +26,9 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -55,7 +59,17 @@ fun SearchRecipesScreenRoot(
     viewModel: SearchRecipesScreenViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    // TODO: 스낵바 스캐폴드 넣기
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    // 일회성 이벤트 수집 (시트 표시 여부와 상관없이 화면이 떠 있는 동안 계속 수집)
+    LaunchedEffect(viewModel.event) {
+        viewModel.event.collect { event ->
+            when (event) {
+                SearchRecipesEvent.ShowFilterAppliedMessage -> snackbarHostState.showSnackbar("필터가 적용되었습니다")
+                SearchRecipesEvent.ShowFilterCanceledMessage -> snackbarHostState.showSnackbar("필터가 취소되었습니다")
+            }
+        }
+    }
 
     val onAction: (SearchRecipesAction) -> Unit = { action ->
         when (action) {
@@ -65,23 +79,21 @@ fun SearchRecipesScreenRoot(
         }
     }
 
-    SearchRecipesScreen(
-        state = state,
-        onAction = onAction,
-    )
+    Scaffold(
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        containerColor = AppColors.white,
+        contentWindowInsets = WindowInsets.safeDrawing, // 기존 safeDrawingPadding과 같은 여백
+    ) { innerPadding ->
+        SearchRecipesScreen(
+            modifier = Modifier.padding(innerPadding),
+            state = state,
+            onAction = onAction,
+        )
+    }
 
     // 필터 하단 시트는 Screen 밖(Root)에 둠 -> Screen은 화면만 그려서 테스트/프리뷰가 쉬움
     // 표시 여부는 여전히 state가 결정
     if (state.isFilterSheetVisible) {
-        LaunchedEffect(viewModel.event) {
-            viewModel.event.collect { event ->
-                when (event) {
-                    is SearchRecipesEvent.FilterAccept -> {
-
-                    }
-                }
-            }
-        }
         FilterSearchBottomSheet(
             initialState = state.filter,
             onFilterClick = { filter ->
@@ -112,7 +124,6 @@ fun SearchRecipesScreen(
         modifier = modifier
             .fillMaxSize()
             .background(AppColors.white)
-            .safeDrawingPadding()
             .padding(horizontal = 30.dp),
     ) {
         // 헤더 (뒤로가기 + 타이틀)

@@ -32,7 +32,7 @@ class SearchRecipesScreenViewModel(
     val state: StateFlow<SearchUiState> = _state.asStateFlow()
 
     private val _event = MutableSharedFlow<SearchRecipesEvent>()
-    val event = _state.asSharedFlow()
+    val event = _event.asSharedFlow()
 
     init {
         observeSearch()
@@ -88,20 +88,21 @@ class SearchRecipesScreenViewModel(
                     category = action.category,
                 )
                 _state.update { it.copy(filter = filter, isFilterSheetVisible = false) }
+                // 필터 적용 이벤트 발송 (한 번만 소비되는 일회성 이벤트)
+                viewModelScope.launch {
+                    _event.emit(SearchRecipesEvent.ShowFilterAppliedMessage)
+                }
             }
 
             SearchRecipesAction.FilterClick -> {
                 _state.update { it.copy(isFilterSheetVisible = true) }
-
-                viewModelScope.launch {
-                    _event.emit(SearchRecipesEvent.FilterAccept)
-                }
             }
 
             SearchRecipesAction.FilterDismissed -> {
                 _state.update { it.copy(isFilterSheetVisible = false) }
+                // 필터 취소 이벤트 발송
                 viewModelScope.launch {
-                    _event.emit(SearchRecipesEvent.FilterCancel)
+                    _event.emit(SearchRecipesEvent.ShowFilterCanceledMessage)
                 }
             }
 
