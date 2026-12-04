@@ -6,6 +6,9 @@ import kotlinx.serialization.Serializable
 @Serializable
 sealed interface Route : NavKey {
     @Serializable
+    data class RecipeDetail(val recipeId: String) : Route
+
+    @Serializable
     data object Splash : Route
 
     @Serializable

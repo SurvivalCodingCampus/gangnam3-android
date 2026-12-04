@@ -10,6 +10,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import com.suwonsmartapp.recipeapp.presentation.ingredients.IngredientRoot
 import com.suwonsmartapp.recipeapp.presentation.main.MainRoot
+import com.suwonsmartapp.recipeapp.presentation.recipe_detail.RecipeDetailScreen
 import com.suwonsmartapp.recipeapp.presentation.sign_in.SignInScreen
 import com.suwonsmartapp.recipeapp.presentation.sign_up.SignUpScreen
 import com.suwonsmartapp.recipeapp.presentation.splash.SplashScreen
@@ -75,13 +76,19 @@ fun NavigationRoot() {
                 )
             }
             entry<Route.Main> {
-                MainRoot(onRecipeClick = { recipeId -> backStack.add(Route.Ingredients(recipeId)) })
+                MainRoot(
+                    onRecipeClick = { recipeId -> backStack.add(Route.Ingredients(recipeId)) },
+                    navigateToDetail = { recipeId -> backStack.add(Route.RecipeDetail(recipeId)) }
+                )
             }
             entry<Route.Ingredients> { route ->
                 IngredientRoot(
                     recipeId = route.recipeId,
                     onBackClick = { backStack.removeAt(backStack.lastIndex) },
                 )
+            }
+            entry<Route.RecipeDetail> { route ->
+                RecipeDetailScreen(recipeId = route.recipeId)
             }
         }
     )
