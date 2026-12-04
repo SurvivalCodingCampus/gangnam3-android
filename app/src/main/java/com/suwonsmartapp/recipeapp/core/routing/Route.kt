@@ -29,5 +29,8 @@ sealed interface Route : NavKey {
     data object Profile : Route
 
     @Serializable
+    data object SearchRecipes : Route
+
+    @Serializable
     data class RecipeDetail(val recipeId: Long) : Route
 }

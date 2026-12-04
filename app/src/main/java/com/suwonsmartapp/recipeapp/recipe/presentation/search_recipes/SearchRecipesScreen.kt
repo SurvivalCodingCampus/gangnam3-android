@@ -33,11 +33,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
+import com.suwonsmartapp.recipeapp.R
 import com.suwonsmartapp.recipeapp.core.presentation.component.input.SearchField
 import com.suwonsmartapp.recipeapp.core.presentation.theme.AppColors
 import com.suwonsmartapp.recipeapp.core.presentation.theme.AppTextStyles
@@ -48,38 +50,28 @@ import com.suwonsmartapp.recipeapp.recipe.presentation.component.RecipeThumbnail
 // ViewModel과 연결하는 Root (상태를 가진 쪽)
 @Composable
 fun SearchRecipesScreenRoot(
+    onBackClick: () -> Unit,
     viewModel: SearchRecipesScreenViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    var showFilterSheet by remember { mutableStateOf(false) }
 
     SearchRecipesScreen(
         state = state,
-        onQueryChange = { query -> viewModel.onQueryChange(query) },
-        onBackClick = {},
-        onFilterClick = { showFilterSheet = true },
+        onAction = { action ->
+            when (action) {
+                // 네비게이션은 Root가 처리
+                SearchRecipesAction.BackClick -> onBackClick()
+                else -> viewModel.onAction(action)
+            }
+        },
     )
-
-    // 필터 버튼을 누르면 하단 시트 표시
-    if (showFilterSheet) {
-        FilterSearchBottomSheet(
-            initialState = state.filter,
-            onFilterClick = { filter ->
-                viewModel.onFilterChange(filter)
-                showFilterSheet = false
-            },
-            onDismissRequest = { showFilterSheet = false },
-        )
-    }
 }
 
 // 화면만 그리는 Screen (상태 없음)
 @Composable
 fun SearchRecipesScreen(
     state: SearchUiState,
-    onQueryChange: (String) -> Unit,
-    onBackClick: () -> Unit,
-    onFilterClick: () -> Unit,
+    onAction: (SearchRecipesAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // 검색어가 있으면 Search Result, 없으면 Recent Search
@@ -103,13 +95,13 @@ fun SearchRecipesScreen(
                 modifier = Modifier
                     .align(Alignment.CenterStart)
                     .size(20.dp)
-                    .clickable(onClick = onBackClick),
+                    .clickable { onAction(SearchRecipesAction.BackClick) },
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = "뒤로가기",
                 tint = AppColors.black1,
             )
             Text(
-                text = "Search recipes",
+                text = stringResource(R.string.search_recipes),
                 color = AppColors.label,
                 style = AppTextStyles.mediumTextBold,
                 textAlign = TextAlign.Center,
@@ -124,7 +116,7 @@ fun SearchRecipesScreen(
             SearchField(
                 modifier = Modifier.weight(1f),
                 value = state.query,
-                onValueChange = onQueryChange,
+                onValueChange = { onAction(SearchRecipesAction.SearchKeywordChanged(it)) },
             )
             Spacer(modifier = Modifier.width(20.dp))
             Box(
@@ -134,7 +126,7 @@ fun SearchRecipesScreen(
                         color = AppColors.primary100,
                         shape = RoundedCornerShape(10.dp),
                     )
-                    .clickable(onClick = onFilterClick),
+                    .clickable { onAction(SearchRecipesAction.FilterClick) },
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -192,6 +184,23 @@ fun SearchRecipesScreen(
             is SearchResult.Success -> RecipeGrid(recipes = result.recipes)
         }
     }
+
+    // 필터 하단 시트 (표시 여부도 state가 결정)
+    if (state.isFilterSheetVisible) {
+        FilterSearchBottomSheet(
+            initialState = state.filter,
+            onFilterClick = { filter ->
+                onAction(
+                    SearchRecipesAction.FilterApplied(
+                        time = filter.time,
+                        minRate = filter.rate,
+                        category = filter.category,
+                    ),
+                )
+            },
+            onDismissRequest = { onAction(SearchRecipesAction.FilterDismissed) },
+        )
+    }
 }
 
 @Composable
@@ -236,9 +245,7 @@ private val previewRecipes = List(6) { index ->
 private fun SearchRecipesScreenPreview() {
     SearchRecipesScreen(
         state = SearchUiState(result = SearchResult.Success(previewRecipes)),
-        onQueryChange = {},
-        onBackClick = {},
-        onFilterClick = {},
+        onAction = {},
     )
 }
 
@@ -254,9 +261,9 @@ private fun SearchRecipesScreenResultPreview() {
                 previewRecipes.filter { it.name.contains(query, ignoreCase = true) },
             ),
         ),
-        onQueryChange = { query = it },
-        onBackClick = {},
-        onFilterClick = {},
+        onAction = { action ->
+            if (action is SearchRecipesAction.SearchKeywordChanged) query = action.query
+        },
     )
 }
 
@@ -265,9 +272,7 @@ private fun SearchRecipesScreenResultPreview() {
 private fun SearchRecipesScreenLoadingPreview() {
     SearchRecipesScreen(
         state = SearchUiState(result = SearchResult.Loading),
-        onQueryChange = {},
-        onBackClick = {},
-        onFilterClick = {},
+        onAction = {},
     )
 }
 
@@ -276,8 +281,6 @@ private fun SearchRecipesScreenLoadingPreview() {
 private fun SearchRecipesScreenErrorPreview() {
     SearchRecipesScreen(
         state = SearchUiState(result = SearchResult.Error("서버 문제")),
-        onQueryChange = {},
-        onBackClick = {},
-        onFilterClick = {},
+        onAction = {},
     )
 }

@@ -56,13 +56,14 @@ private val DishRowHeight = 231.dp
 // ViewModel과 연결하는 Root (상태를 가진 쪽)
 @Composable
 fun HomeScreenRoot(
+    onSearchClick: () -> Unit,
     viewModel: HomeScreenViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     HomeScreen(
         state = state,
-        onSearchClick = {},
+        onSearchClick = onSearchClick,
         onFilterClick = {},
         onSelectCategory = { category -> viewModel.onSelectCategory(category) },
         onBookmarkClick = { recipe -> viewModel.onBookmarkClick(recipe) },
