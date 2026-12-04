@@ -39,9 +39,14 @@ class AndroidConnectivityObserver(
         }
     }.distinctUntilChanged() // 같은 값이 연속으로 오면 한 번만
 
+    // 지금 이 순간 연결돼 있는지 한 번 확인 (이후 변화는 콜백으로 받음)
     private fun isCurrentlyConnected(): Boolean {
+        // 지금 기본으로 쓰는 연결 (와이파이/모바일 등), 없으면 null -> 비행기 모드 등
         val network = connectivityManager.activeNetwork ?: return false
+        // 그 연결이 할 수 있는 것들 (인터넷 가능 여부, 와이파이인지 셀룰러인지 등)
         val capabilities = connectivityManager.getNetworkCapabilities(network) ?: return false
+        // 인터넷에 접속할 수 있는 연결인지
+        // (실제로 인터넷이 되는지까지 확인하려면 NET_CAPABILITY_VALIDATED)
         return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     }
 }
