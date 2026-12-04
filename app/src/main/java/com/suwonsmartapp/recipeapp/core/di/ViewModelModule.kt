@@ -1,6 +1,7 @@
 package com.suwonsmartapp.recipeapp.core.di
 
 import com.suwonsmartapp.recipeapp.auth.presentation.sign_in.SignInScreenViewModel
+import com.suwonsmartapp.recipeapp.auth.presentation.splash.SplashScreenViewModel
 import com.suwonsmartapp.recipeapp.recipe.presentation.home.HomeScreenViewModel
 import com.suwonsmartapp.recipeapp.recipe.presentation.recipe_detail.RecipeDetailScreenViewModel
 import com.suwonsmartapp.recipeapp.recipe.presentation.saved_recipes.SavedRecipesScreenViewModel
@@ -9,6 +10,7 @@ import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
 val viewModelModule = module {
+    viewModelOf(::SplashScreenViewModel)
     viewModelOf(::SignInScreenViewModel)
     viewModelOf(::HomeScreenViewModel)
     viewModelOf(::SearchRecipesScreenViewModel)
