@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">RecipeApp (test)</string>
+    <string name="search_recipes_title">Search recipes (test)</string>
+    <string name="saved_recipes">Saved recipes (test)</string>
+</resources>

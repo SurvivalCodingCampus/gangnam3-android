@@ -1,51 +1,45 @@
 package com.suwonsmartapp.recipeapp.presentation.sign_up
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.suwonsmartapp.recipeapp.presentation.component.auth.SocialLoginSection
 import com.suwonsmartapp.recipeapp.presentation.component.buttons.BigButton
 import com.suwonsmartapp.recipeapp.presentation.component.inputs.InputField
 import com.suwonsmartapp.recipeapp.ui.AppColors
-import com.suwonsmartapp.recipeapp.ui.TextStyles
+import com.suwonsmartapp.recipeapp.ui.AppTextStyles
 
 @Composable
 fun SignUpScreen(
@@ -53,212 +47,224 @@ fun SignUpScreen(
     email: String,
     password: String,
     confirmPassword: String,
-    isTermsAccepted: Boolean,
+    checked: Boolean,
     onNameChange: (String) -> Unit,
     onEmailChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     onConfirmPasswordChange: (String) -> Unit,
-    onTermsAcceptedChange: (Boolean) -> Unit,
+    onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
-    onSignUpClick: () -> Unit = {},
-    onGoogleClick: () -> Unit = {},
-    onFacebookClick: () -> Unit = {},
     onSignInClick: () -> Unit = {},
 ) {
+    // 화면 진입 시 초기 포커스 일괄 해제 : 회색 배경 방지
     val focusManager = LocalFocusManager.current
+    LaunchedEffect(Unit) {
+        focusManager.clearFocus()
+    }
 
-    // 전달받은 modifier 는 루트 레이아웃에만 적용한다.
-    // 순서: 크기 -> 배경(화면 끝까지) -> 빈 곳 터치 시 포커스 해제
-    //      -> 시스템 바/키보드 여백 -> 스크롤 -> 좌우 여백
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(AppColors.white)
-            .pointerInput(Unit) {
-                detectTapGestures { focusManager.clearFocus() }
+            .safeDrawingPadding()  // 기기 시스템 영역(상태바,노치,하단바,키보드) 여백 먼저 확보
+            .padding(
+                // 디자인 여백 적용
+                vertical = 10.dp,
+                horizontal = 30.dp,
+            )
+            .pointerInput(Unit) {  // 입력 후 빈 배경 터치 시 포커스 해제 및 키보드 내리기
+                detectTapGestures(onTap = {
+                    focusManager.clearFocus()
+                })
             }
-            .safeDrawingPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 30.dp),
     ) {
-        Spacer(Modifier.height(10.dp))
+        SignUpHeader()
 
-        Text(
-            text = "Create an account",
-            color = AppColors.black1,
-            style = TextStyles.largeTextBold,
-        )
-        Spacer(Modifier.height(5.dp))
-        Text(
-            text = "Let's help you set up your account,\nit won't take long.",
-            color = AppColors.black2,
-            style = TextStyles.smallerTextRegular,
+        Spacer(Modifier.size(20.dp))
+
+        InputField(
+            label = "Name",
+            placeholder = "Enter Name",
+            value = name,
+            onValueChange = onNameChange,
         )
 
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.size(20.dp))
 
-        // 입력칸 사이 간격은 spacedBy 로 한 번에 지정
-        Column(
-            verticalArrangement = Arrangement.spacedBy(20.dp),
-        ) {
-            InputField(
-                label = "Name",
-                placeholder = "Enter Name",
-                value = name,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                onValueChange = onNameChange,
-            )
-
-            InputField(
-                label = "Email",
-                placeholder = "Enter Email",
-                value = email,
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Email,
-                    imeAction = ImeAction.Next,
-                ),
-                onValueChange = onEmailChange,
-            )
-
-            InputField(
-                label = "Password",
-                placeholder = "Enter Password",
-                value = password,
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Password,
-                    imeAction = ImeAction.Next,
-                ),
-                visualTransformation = PasswordVisualTransformation(),
-                onValueChange = onPasswordChange,
-            )
-
-            InputField(
-                label = "Confirm Password",
-                placeholder = "Retype Password",
-                value = confirmPassword,
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Password,
-                    imeAction = ImeAction.Done,
-                ),
-                keyboardActions = KeyboardActions(
-                    onDone = { focusManager.clearFocus() },
-                ),
-                visualTransformation = PasswordVisualTransformation(),
-                onValueChange = onConfirmPasswordChange,
-            )
-        }
-
-        Spacer(Modifier.height(20.dp))
-
-        TermsCheckbox(
-            checked = isTermsAccepted,
-            modifier = Modifier.padding(start = 10.dp),
-            onCheckedChange = onTermsAcceptedChange,
+        InputField(
+            label = "Email",
+            placeholder = "Enter Email",
+            value = email,
+            onValueChange = onEmailChange,
         )
 
-        Spacer(Modifier.height(26.dp))
+        Spacer(Modifier.size(20.dp))
 
-        BigButton(text = "Sign Up") {
-            focusManager.clearFocus()
-            onSignUpClick()
-        }
+        InputField(
+            label = "Password",
+            placeholder = "Enter Password",
+            value = password,
+            onValueChange = onPasswordChange,
+        )
 
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.size(20.dp))
+
+        InputField(
+            label = "Confirm Password",
+            placeholder = "Retype Password",
+            value = confirmPassword,
+            onValueChange = onConfirmPasswordChange,
+        )
+
+        Spacer(Modifier.size(20.dp))
+
+        TermsCheckboxRow(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+        )
+
+        Spacer(Modifier.size(26.dp))
+
+        BigButton(
+            text = "Sign Up",
+            enabled = name.isNotBlank()
+                    && email.isNotBlank()
+                    && password.isNotBlank()
+                    && confirmPassword.isNotBlank()
+                    && (password == confirmPassword)
+        ) { }
+
+        Spacer(Modifier.size(14.dp))
 
         SocialLoginSection(
             modifier = Modifier.align(Alignment.CenterHorizontally),
-            onGoogleClick = onGoogleClick,
-            onFacebookClick = onFacebookClick,
+            onGoogleClick = {},
+            onFacebookClick = {},
         )
 
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.size(20.dp))
 
         Row(
-            modifier = Modifier.align(Alignment.CenterHorizontally),
+            modifier = Modifier.fillMaxSize(),
+            horizontalArrangement = Arrangement.Center,
         ) {
             Text(
                 text = "Already a member? ",
                 color = AppColors.black1,
-                style = TextStyles.smallerTextSemiBold,
+                style = AppTextStyles.smallerTextBold.copy(
+                    fontWeight = FontWeight.SemiBold,
+                )
             )
+
             Text(
                 text = "Sign In",
                 color = AppColors.secondary100,
-                style = TextStyles.smallerTextSemiBold,
-                modifier = Modifier.clickable(onClick = onSignInClick),
+                style = AppTextStyles.smallerTextBold.copy(
+                    fontWeight = FontWeight.SemiBold,
+                ),
+                modifier = Modifier.clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onSignInClick,
+                ),
             )
         }
-
-        Spacer(Modifier.height(20.dp))
     }
 }
 
-/** "Accept terms & Condition" 체크박스. 글자까지 포함해 줄 전체가 눌린다. */
 @Composable
-private fun TermsCheckbox(
-    checked: Boolean,
+private fun SignUpHeader(
     modifier: Modifier = Modifier,
-    onCheckedChange: (Boolean) -> Unit,
+    title: String = "Create an account",
+    subtitle: String = "Let’s help you set up your account,\nit won’t take long."
 ) {
-    val boxShape = RoundedCornerShape(5.dp)
+    Column(
+        modifier = modifier,
+    ) {
+        Text(
+            text = title,
+            color = AppColors.black1,
+            style = AppTextStyles.largeTextBold.copy(
+                fontWeight = FontWeight.SemiBold,
+            ),
+        )
 
+        Text(
+            text = subtitle,
+            color = AppColors.black2,
+            style = AppTextStyles.smallerTextRegular,
+        )
+
+    }
+}
+
+@Composable
+fun TermsCheckboxRow(
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Row(
-        modifier = modifier.toggleable(
-            value = checked,
-            role = Role.Checkbox,
-            onValueChange = onCheckedChange,
-        ),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(
+                start = 10.dp,
+            )
+            .toggleable(  // Row 전체 클릭 시 체크 상태
+                value = checked,
+                role = Role.Checkbox,
+                onValueChange = onCheckedChange,
+            ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             modifier = Modifier
                 .size(17.dp)
-                .clip(boxShape)
-                .background(if (checked) AppColors.secondary100 else AppColors.white)
-                .border(width = 1.dp, color = AppColors.secondary100, shape = boxShape),
+                .border(
+                    width = 1.dp,
+                    color = AppColors.secondary100,
+                    shape = RoundedCornerShape(5.dp),
+                ),
             contentAlignment = Alignment.Center,
         ) {
             if (checked) {
                 Icon(
                     imageVector = Icons.Filled.Check,
                     contentDescription = null,
-                    tint = AppColors.white,
+                    tint = AppColors.secondary100,
                     modifier = Modifier.size(13.dp),
                 )
             }
         }
 
-        Spacer(Modifier.width(5.dp))
+        Spacer(Modifier.size(5.dp))
 
         Text(
             text = "Accept terms & Condition",
             color = AppColors.secondary100,
-            style = TextStyles.smallerTextRegular,
+            style = AppTextStyles.smallerTextRegular,
         )
     }
 }
 
-@Preview(showBackground = true, widthDp = 375, heightDp = 812)
+@Preview(showBackground = true)
 @Composable
 private fun SignUpScreenPreview() {
-    // 상태는 상위(Preview)에서 관리하고, SignUpScreen 은 값과 이벤트만 주고받는다.
     var name by rememberSaveable { mutableStateOf("") }
     var email by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
     var confirmPassword by rememberSaveable { mutableStateOf("") }
-    var isTermsAccepted by rememberSaveable { mutableStateOf(false) }
+    var checked by rememberSaveable { mutableStateOf(false) }
 
     SignUpScreen(
         name = name,
         email = email,
         password = password,
         confirmPassword = confirmPassword,
-        isTermsAccepted = isTermsAccepted,
+        checked = checked,
         onNameChange = { name = it },
         onEmailChange = { email = it },
         onPasswordChange = { password = it },
         onConfirmPasswordChange = { confirmPassword = it },
-        onTermsAcceptedChange = { isTermsAccepted = it },
-        onSignUpClick = { println("sign up: $name / $email / $password") },
+        onCheckedChange = { checked = it },
     )
 }

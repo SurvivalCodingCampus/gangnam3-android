@@ -21,9 +21,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.suwonsmartapp.recipeapp.R
-import com.suwonsmartapp.recipeapp.data.model.Ingredient
+import com.suwonsmartapp.recipeapp.domain.model.Ingredient
 import com.suwonsmartapp.recipeapp.ui.AppColors
-import com.suwonsmartapp.recipeapp.ui.TextStyles
+import com.suwonsmartapp.recipeapp.ui.AppTextStyles
 
 @Composable
 fun IngredientItem(
@@ -61,7 +61,7 @@ fun IngredientItem(
                 ),
             text = ingredient.name,
             color = AppColors.black2,
-            style = TextStyles.normalTextBold,
+            style = AppTextStyles.normalTextBold,
             overflow = TextOverflow.Ellipsis,
             maxLines = 1,
         )
@@ -73,7 +73,7 @@ fun IngredientItem(
                 .padding(bottom = 27.dp),
             text = "${ingredient.grams}g",
             color = AppColors.gray3,
-            style = TextStyles.smallTextRegular,
+            style = AppTextStyles.smallTextRegular,
         )
     }
 }

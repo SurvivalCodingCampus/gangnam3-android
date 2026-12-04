@@ -31,7 +31,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -41,20 +40,21 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.suwonsmartapp.recipeapp.R
-import com.suwonsmartapp.recipeapp.data.model.Recipe
-import com.suwonsmartapp.recipeapp.data.model.RecipeCategory
-import com.suwonsmartapp.recipeapp.data.model.UserSummary
+import com.suwonsmartapp.recipeapp.domain.model.Recipe
+import com.suwonsmartapp.recipeapp.domain.model.RecipeCategory
+import com.suwonsmartapp.recipeapp.domain.model.UserSummary
 import com.suwonsmartapp.recipeapp.ui.AppColors
-import com.suwonsmartapp.recipeapp.ui.TextStyles
+import com.suwonsmartapp.recipeapp.ui.AppTextStyles
 
 @Composable
 fun RecipeCard(
+    modifier: Modifier = Modifier,
     recipe: Recipe,
     isBookmarked: Boolean,
     onBookmarkClick: () -> Unit,
 ) {
     Box(
-        modifier = Modifier
+        modifier = modifier
             // 폭은 부모가 주는 만큼 채운다 (디자인 기준 화면 375 에서 315)
             .fillMaxWidth()
             .height(150.dp)
@@ -111,7 +111,7 @@ fun RecipeCard(
                     Text(
                         text = recipe.title,
                         color = AppColors.white,
-                        style = TextStyles.smallTextBold.copy(
+                        style = AppTextStyles.smallTextBold.copy(
                             fontWeight = FontWeight.SemiBold
                         ),
                         maxLines = 2,
@@ -127,7 +127,7 @@ fun RecipeCard(
                     Text(
                         text = "By ${recipe.chef.name}",
                         color = AppColors.gray4,
-                        style = TextStyles.smallLabelRegular,
+                        style = AppTextStyles.smallLabelRegular,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
@@ -149,7 +149,7 @@ fun RecipeCard(
 }
 
 @Composable
-private fun CircleBookmarkButton(
+internal fun CircleBookmarkButton(
     isBookmarked: Boolean,
     modifier: Modifier = Modifier,
     onBookmarkClick: () -> Unit,
@@ -172,7 +172,7 @@ private fun CircleBookmarkButton(
 }
 
 @Composable
-private fun CookingTimeLabel(
+internal fun CookingTimeLabel(
     cookingTimeMinutes: Int,
 ) {
     Row(
@@ -185,7 +185,7 @@ private fun CookingTimeLabel(
         CompositionLocalProvider(
             // 스타일 일괄 적용
             LocalContentColor provides AppColors.gray4,
-            LocalTextStyle provides TextStyles.smallerTextRegular,
+            LocalTextStyle provides AppTextStyles.smallerTextRegular,
         ) {
             Icon(
                 painter = painterResource(R.drawable.timer),
@@ -206,7 +206,7 @@ private fun CookingTimeLabel(
 }
 
 @Composable
-private fun RatingBadge(
+internal fun RatingBadge(
     rating: Double,
     modifier: Modifier = Modifier,
 ) {
@@ -234,7 +234,7 @@ private fun RatingBadge(
         Text(
             text = "$rating",
             color = AppColors.black1,
-            style = TextStyles.smallLabelRegular,
+            style = AppTextStyles.smallLabelRegular,
         )
     }
 }
@@ -287,11 +287,12 @@ private fun BookmarkIcon(
     isBookmarked: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    // 북마크된 상태는 아이콘 원래 색(초록) 그대로, 해제된 상태는 회색으로 표시
-    val bookmarkColor = if (isBookmarked) Color.Unspecified else AppColors.gray4
+    // 북마크된 상태는 속이 채워진 아이콘을 초록색으로, 해제된 상태는 외곽선 아이콘(inactive)을 회색으로 표시
+    val bookmarkIcon = if (isBookmarked) R.drawable.ic_bookmark_filled else R.drawable.inactive
+    val bookmarkColor = if (isBookmarked) AppColors.primary80 else AppColors.gray4
 
     Icon(
-        painter = painterResource(R.drawable.inactive),
+        painter = painterResource(bookmarkIcon),
         contentDescription = "Bookmark",
         tint = bookmarkColor,
         modifier = modifier

@@ -26,7 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.suwonsmartapp.recipeapp.ui.AppColors
-import com.suwonsmartapp.recipeapp.ui.TextStyles
+import com.suwonsmartapp.recipeapp.ui.AppTextStyles
 
 @Preview(showBackground = true)
 @Composable
@@ -111,7 +111,7 @@ private fun RatingStarIcon(
         Text(
             text = text,
             color = textColor,
-            style = TextStyles.smallerTextBold.copy(
+            style = AppTextStyles.smallerTextBold.copy(
                 fontWeight = FontWeight.Medium,
             ),
         )

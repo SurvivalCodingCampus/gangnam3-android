@@ -26,7 +26,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.suwonsmartapp.recipeapp.ui.AppColors
-import com.suwonsmartapp.recipeapp.ui.TextStyles
+import com.suwonsmartapp.recipeapp.ui.AppTextStyles
 
 
 @Preview(showBackground = true)
@@ -45,6 +45,7 @@ fun BigButtonPreview() {
 fun BigButton(
     text: String,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     onClick: () -> Unit = {},
 ) {
     // Pressed -> Disable colour; tap-up or cancel -> Default colour.
@@ -55,11 +56,12 @@ fun BigButton(
         modifier = modifier
             .fillMaxWidth()
             .background(
-                color = if (isPressed) AppColors.gray4 else AppColors.primary100,
+                color = if (!enabled || isPressed) AppColors.gray4 else AppColors.primary100,
                 shape = RoundedCornerShape(10.dp),
             )
             .clickable(
                 interactionSource = interactionSource,
+                enabled = enabled,
                 onClick = onClick,
             )
             .padding(
@@ -73,7 +75,7 @@ fun BigButton(
             Text(
                 text = text,
                 color = AppColors.white,
-                style = TextStyles.normalTextBold,
+                style = AppTextStyles.normalTextBold,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .width(114.dp)

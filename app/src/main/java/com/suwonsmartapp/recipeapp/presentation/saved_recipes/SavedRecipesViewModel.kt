@@ -1,65 +1,89 @@
 package com.suwonsmartapp.recipeapp.presentation.saved_recipes
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
-import com.suwonsmartapp.recipeapp.RecipeApplication
-import com.suwonsmartapp.recipeapp.data.model.Recipe
-import com.suwonsmartapp.recipeapp.data.repository.RecipeRepository
+import com.suwonsmartapp.recipeapp.core.Result
+import com.suwonsmartapp.recipeapp.domain.model.Recipe
+import com.suwonsmartapp.recipeapp.domain.repository.BookmarkRepository
+import com.suwonsmartapp.recipeapp.domain.use_case.GetSavedRecipesUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-data class SavedRecipesUiState(
-    val recipes: List<Recipe> = emptyList(),
-    val isLoading: Boolean = false,
-)
-
 class SavedRecipesViewModel(
-    private val recipeRepository: RecipeRepository,
+    private val getSavedRecipesUseCase: GetSavedRecipesUseCase,
+    private val bookmarkRepository: BookmarkRepository,
 ) : ViewModel() {
 
     // 상태 캡슐화 : 외부에는 읽기 전용 StateFlow 로 내보낸다
-    private val _uiState = MutableStateFlow(SavedRecipesUiState())
-    val uiState: StateFlow<SavedRecipesUiState> = _uiState.asStateFlow()
+    private val _state = MutableStateFlow(SavedRecipesState())
+    val state = _state.asStateFlow()
 
     init {
-        loadRecipes()
+        loadSaveRecipes()
     }
 
-    private fun loadRecipes() {
+    // MVI : 화면에서 일어나는 모든 이벤트를 하나의 입구로 받는다
+    fun onAction(action: SavedRecipesAction) {
+        when (action) {
+            is SavedRecipesAction.OnRecipeClick -> onRecipeClick(action.recipeId)
+            is SavedRecipesAction.ToggleBookmark -> toggleBookmark(action.recipeId)
+        }
+    }
+
+    private fun onRecipeClick(recipeId: String) {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
+            // 상태 변경, use case 호출 등
+        }
+    }
 
-            val recipes = recipeRepository.getRecipes()
+    private fun toggleBookmark(recipeId: String) {
+        // 저장 목록에서는 북마크 해제 = 목록에서 제거
+        removeRecipe(recipeId)
+    }
 
-            _uiState.update {
-                it.copy(
-                    recipes = recipes,
+    // 전체 레시피 중 북마크한 것만 보여준다
+    // 다른 화면에서 북마크가 바뀌면 여기 목록도 같이 바뀐다
+    private suspend fun observeBookmarks(allRecipes: List<Recipe>) {
+        bookmarkRepository.bookmarkedIds.collect { ids ->
+            _state.update { state ->
+                state.copy(
+                    recipes = allRecipes.filter { it.id in ids },
                     isLoading = false,
                 )
             }
         }
     }
 
-    // 북마크 해제 : 저장 목록에서 제거
-    fun removeRecipe(recipeId: String) {
-        _uiState.update { state ->
-            state.copy(recipes = state.recipes.filterNot { it.id == recipeId })
+    private fun loadSaveRecipes() {
+        viewModelScope.launch {
+            _state.update {
+                it.copy(
+                    isLoading = true,
+                )
+            }
+
+            when (val result = getSavedRecipesUseCase.execute()) {
+                is Result.Error -> {
+                    _state.update {
+                        it.copy(
+                            isLoading = false,
+                        )
+                    }
+                }
+
+                is Result.Success -> {
+                    observeBookmarks(allRecipes = result.value)
+                }
+            }
         }
     }
 
-    companion object {
-        val Factory: ViewModelProvider.Factory = viewModelFactory {
-            initializer {
-                val application = this[APPLICATION_KEY] as RecipeApplication
-                SavedRecipesViewModel(application.recipeRepository)
-            }
+    // 북마크 해제 : 저장 목록에서 제거
+    fun removeRecipe(recipeId: String) {
+        if (recipeId in bookmarkRepository.bookmarkedIds.value) {
+            bookmarkRepository.toggle(recipeId)
         }
     }
 }

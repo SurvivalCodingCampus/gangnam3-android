@@ -1,0 +1,10 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="16dp"
+    android:height="16dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- 속이 채워진 북마크 (색은 Icon 의 tint 로 지정) -->
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M7,3h10c1.1,0 2,0.9 2,2v15.2c0,0.6 -0.7,1 -1.2,0.6L12,17l-5.8,3.8C5.7,21.2 5,20.8 5,20.2V5c0,-1.1 0.9,-2 2,-2z" />
+</vector>
