@@ -63,9 +63,16 @@ fun SplashScreenRoot(
         }
     }
 
+    val onAction: (SplashAction) -> Unit = { action ->
+        when (action) {
+            // 네비게이션은 Root가 처리
+            SplashAction.StartClick -> onStartClick()
+        }
+    }
+
     SplashScreen(
-        isStartEnabled = state.isNetworkConnected,
-        onStartClick = onStartClick,
+        state = state,
+        onAction = onAction,
         snackbarHostState = snackbarHostState,
     )
 }
@@ -73,8 +80,8 @@ fun SplashScreenRoot(
 // 화면만 그리는 Screen (상태 없음)
 @Composable
 fun SplashScreen(
-    isStartEnabled: Boolean,
-    onStartClick: () -> Unit,
+    state: SplashState,
+    onAction: (SplashAction) -> Unit,
     modifier: Modifier = Modifier,
     // 밖에서 넘겨받음 -> Root는 이벤트로, 테스트/프리뷰는 직접 showSnackbar 호출 가능
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
@@ -129,10 +136,10 @@ fun SplashScreen(
                     .fillMaxWidth()
                     .background(
                         // 비활성화면 회색
-                        color = if (isStartEnabled) AppColors.primary100 else AppColors.gray3,
+                        color = if (state.isNetworkConnected) AppColors.primary100 else AppColors.gray3,
                         shape = RoundedCornerShape(size = 10.dp),
                     )
-                    .clickable(enabled = isStartEnabled, onClick = onStartClick)
+                    .clickable(enabled = state.isNetworkConnected) { onAction(SplashAction.StartClick) }
                     .padding(vertical = 15.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center,
@@ -165,13 +172,13 @@ fun SplashScreen(
 @Preview(showBackground = true)
 @Composable
 fun SplashScreenPreview() {
-    SplashScreen(isStartEnabled = true, onStartClick = {})
+    SplashScreen(state = SplashState(isNetworkConnected = true), onAction = {})
 }
 
 @Preview(showBackground = true, name = "Disconnected")
 @Composable
 private fun SplashScreenDisconnectedPreview() {
-    SplashScreen(isStartEnabled = false, onStartClick = {})
+    SplashScreen(state = SplashState(isNetworkConnected = false), onAction = {})
 }
 
 // 스낵바가 뜬 화면 (Interactive 모드나 기기에서 실행하면 보임)
@@ -184,8 +191,8 @@ private fun SplashScreenSnackbarPreview() {
     }
 
     SplashScreen(
-        isStartEnabled = false,
-        onStartClick = {},
+        state = SplashState(isNetworkConnected = false),
+        onAction = {},
         snackbarHostState = snackbarHostState,
     )
 }

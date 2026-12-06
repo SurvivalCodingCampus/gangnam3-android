@@ -23,7 +23,7 @@ class SplashScreenTest {
     fun 비활성화되면_Start_Cooking을_눌러도_반응이_없다() {
         var clickCount = 0
         composeTestRule.setContent {
-            SplashScreen(isStartEnabled = false, onStartClick = { clickCount++ })
+            SplashScreen(state = SplashState(isNetworkConnected = false), onAction = { clickCount++ })
         }
 
         composeTestRule.onNodeWithText("Start Cooking", useUnmergedTree = true).performClick()
@@ -35,7 +35,7 @@ class SplashScreenTest {
     fun 활성화되면_Start_Cooking을_누를_수_있다() {
         var clickCount = 0
         composeTestRule.setContent {
-            SplashScreen(isStartEnabled = true, onStartClick = { clickCount++ })
+            SplashScreen(state = SplashState(isNetworkConnected = true), onAction = { clickCount++ })
         }
 
         composeTestRule.onNodeWithText("Start Cooking", useUnmergedTree = true).performClick()
@@ -47,7 +47,7 @@ class SplashScreenTest {
     fun 스낵바_메시지를_보내면_화면에_표시된다() {
         val snackbarHostState = SnackbarHostState()
         composeTestRule.setContent {
-            SplashScreen(isStartEnabled = false, onStartClick = {}, snackbarHostState = snackbarHostState)
+            SplashScreen(state = SplashState(isNetworkConnected = false), onAction = {}, snackbarHostState = snackbarHostState)
         }
 
         CoroutineScope(Dispatchers.Main).launch {

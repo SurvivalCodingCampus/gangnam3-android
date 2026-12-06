@@ -47,4 +47,12 @@ class SplashScreenViewModel(
             }
         }
     }
+
+    // 화면의 모든 이벤트는 여기 한 곳으로 들어옴
+    fun onAction(action: SplashAction) {
+        when (action) {
+            // 네비게이션은 Root에서 처리
+            SplashAction.StartClick -> Unit
+        }
+    }
 }
