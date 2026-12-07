@@ -6,9 +6,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 class FakeConnectivityObserver(
     initialConnected: Boolean,
 ) : ConnectivityObserver {
-    override val isConnected = MutableStateFlow(initialConnected)
+    override val isConnectedFlow = MutableStateFlow(initialConnected)
 
     fun setConnected(connected: Boolean) {
-        isConnected.value = connected
+        isConnectedFlow.value = connected
     }
 }

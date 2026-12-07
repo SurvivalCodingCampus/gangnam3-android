@@ -34,7 +34,7 @@ class SplashScreenViewModel(
             // 직전 연결 상태 (null이면 아직 한 번도 못 받음 = 화면 진입 직후)
             var wasConnected: Boolean? = null
 
-            connectivityObserver.isConnected.collect { isConnected ->
+            connectivityObserver.isConnectedFlow.collect { isConnected ->
                 _state.update { it.copy(isNetworkConnected = isConnected) }
 
                 when {

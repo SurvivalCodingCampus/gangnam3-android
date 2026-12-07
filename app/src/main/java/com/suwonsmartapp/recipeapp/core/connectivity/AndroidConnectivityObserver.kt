@@ -25,7 +25,7 @@ class AndroidConnectivityObserver(
 
     // callbackFlow: 콜백이 올 때마다 trySend로 Flow에 값을 흘려보냄
     // shareIn: 여러 곳에서 구독해도 콜백은 하나만 등록하고 값을 나눠 줌
-    override val isConnected: SharedFlow<Boolean> = callbackFlow {
+    override val isConnectedFlow: SharedFlow<Boolean> = callbackFlow {
         val callback = object : ConnectivityManager.NetworkCallback() {
             // 네트워크 연결됨
             override fun onAvailable(network: Network) {
@@ -49,15 +49,15 @@ class AndroidConnectivityObserver(
             connectivityManager.unregisterNetworkCallback(callback)
         }
     }
-        .distinctUntilChanged() // 같은 값이 연속으로 오면 한 번만
-        .shareIn(
-            scope = scope,
-            // 첫 구독자가 생기면 시작, 구독자가 0명이 되고 5초 뒤 멈춤
-            // (화면 전환처럼 잠깐 구독이 끊겼다 다시 붙는 경우엔 콜백을 유지)
-            started = SharingStarted.WhileSubscribed(5_000),
-            // 마지막 상태 1개를 기억 -> 늦게 구독한 곳도 현재 상태를 바로 받음
-            replay = 1,
-        )
+    .distinctUntilChanged() // 같은 값이 연속으로 오면 한 번만
+    .shareIn(
+        scope = scope,
+        // 첫 구독자가 생기면 시작, 구독자가 0명이 되고 5초 뒤 멈춤
+        // (화면 전환처럼 잠깐 구독이 끊겼다 다시 붙는 경우엔 콜백을 유지)
+        started = SharingStarted.WhileSubscribed(5_000),
+        // 마지막 상태 1개를 기억 -> 늦게 구독한 곳도 현재 상태를 바로 받음
+        replay = 1,
+    )
 
     // 지금 이 순간 연결돼 있는지 한 번 확인 (이후 변화는 콜백으로 받음)
     private fun isCurrentlyConnected(): Boolean {
