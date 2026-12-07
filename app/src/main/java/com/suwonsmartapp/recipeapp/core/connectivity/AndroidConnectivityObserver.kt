@@ -44,7 +44,7 @@ class AndroidConnectivityObserver(
         send(isCurrentlyConnected())
         connectivityManager.registerDefaultNetworkCallback(callback)
 
-        // 공유가 멈추면(구독자가 모두 사라지고 5초 뒤) 콜백 해제 -> 메모리 누수 방지
+        // 공유가 멈추면(구독자가 모두 사라지면) 콜백 해제 -> 메모리 누수 방지
         awaitClose {
             connectivityManager.unregisterNetworkCallback(callback)
         }
@@ -52,9 +52,9 @@ class AndroidConnectivityObserver(
     .distinctUntilChanged() // 같은 값이 연속으로 오면 한 번만
     .shareIn(
         scope = scope,
-        // 첫 구독자가 생기면 시작, 구독자가 0명이 되고 5초 뒤 멈춤
-        // (화면 전환처럼 잠깐 구독이 끊겼다 다시 붙는 경우엔 콜백을 유지)
-        started = SharingStarted.WhileSubscribed(5_000),
+        // 첫 구독자가 생기면 시작, 구독자가 0명이 되면 바로 멈춤
+        // replayExpirationMillis = 0 -> 멈추는 즉시 replay 값도 지움 (다시 시작하면 진짜 현재 상태부터 받음)
+        started = SharingStarted.WhileSubscribed(replayExpirationMillis = 0),
         // 마지막 상태 1개를 기억 -> 늦게 구독한 곳도 현재 상태를 바로 받음
         replay = 1,
     )
