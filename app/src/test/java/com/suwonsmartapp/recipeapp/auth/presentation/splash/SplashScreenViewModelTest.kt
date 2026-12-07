@@ -83,17 +83,6 @@ class SplashScreenViewModelTest {
     }
 
     @Test
-    fun `화면이 구독하기 전에 보낸 이벤트도 받는다`() = runTest {
-        val viewModel = SplashScreenViewModel(FakeConnectivityObserver(initialConnected = false))
-        advanceUntilIdle() // 구독 전에 이벤트 발생
-
-        val events = collectEvents(viewModel) // 늦게 구독
-        advanceUntilIdle()
-
-        assertThat(events).containsExactly(SplashEvent.ShowNetworkDisconnectedMessage)
-    }
-
-    @Test
     fun `이벤트는 한 번 받으면 다시 구독해도 또 오지 않는다 (화면 회전)`() = runTest {
         val viewModel = SplashScreenViewModel(FakeConnectivityObserver(initialConnected = false))
         val firstScreen = mutableListOf<SplashEvent>()

@@ -3,11 +3,11 @@ package com.suwonsmartapp.recipeapp.auth.presentation.splash
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.suwonsmartapp.recipeapp.core.connectivity.ConnectivityObserver
-import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -19,10 +19,10 @@ class SplashScreenViewModel(
     val state: StateFlow<SplashState> = _state.asStateFlow()
 
     // 스낵바처럼 "한 번만 일어나는 것"은 Event
-    // SharedFlow는 구독자가 없을 때 보낸 값을 버림 -> 화면이 구독하기 전(진입 직후)의 이벤트가 사라질 수 있음
-    // Channel은 구독할 때까지 보관했다가 딱 한 번만 전달 -> 진입 시 스낵바도 확실히 표시, 회전해도 다시 안 뜸
-    private val _event = Channel<SplashEvent>(Channel.BUFFERED)
-    val event = _event.receiveAsFlow()
+    // replay 0 -> 회전해서 다시 구독해도 지난 이벤트는 안 옴
+    // 단, 구독자가 없을 때 보낸 값은 버려짐 (화면이 구독하기 전 진입 직후 이벤트는 사라질 수 있음)
+    private val _event = MutableSharedFlow<SplashEvent>()
+    val event = _event.asSharedFlow()
 
     init {
         observeNetwork()
@@ -39,9 +39,9 @@ class SplashScreenViewModel(
 
                 when {
                     // 진입 시 끊겨 있거나, 보다가 끊김
-                    !isConnected -> _event.send(SplashEvent.ShowNetworkDisconnectedMessage)
+                    !isConnected -> _event.emit(SplashEvent.ShowNetworkDisconnectedMessage)
                     // 끊겨 있다가 다시 연결됨 (처음부터 연결돼 있으면 알림 없음)
-                    wasConnected == false -> _event.send(SplashEvent.ShowNetworkConnectedMessage)
+                    wasConnected == false -> _event.emit(SplashEvent.ShowNetworkConnectedMessage)
                 }
                 wasConnected = isConnected
             }
@@ -54,7 +54,7 @@ class SplashScreenViewModel(
             // 화면 이동도 이벤트로 보냄 -> 회전해도 다시 이동하지 않음
             SplashAction.StartClick -> {
                 viewModelScope.launch {
-                    _event.send(SplashEvent.StartButtonClick)
+                    _event.emit(SplashEvent.StartButtonClick)
                 }
             }
         }
