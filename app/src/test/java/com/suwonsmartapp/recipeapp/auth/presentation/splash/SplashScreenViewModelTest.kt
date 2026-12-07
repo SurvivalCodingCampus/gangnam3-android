@@ -110,6 +110,18 @@ class SplashScreenViewModelTest {
         assertThat(secondScreen).isEmpty()
     }
 
+    @Test
+    fun `Start Cooking을 누르면 StartButtonClick 이벤트가 온다`() = runTest {
+        val viewModel = SplashScreenViewModel(FakeConnectivityObserver(initialConnected = true))
+        val events = collectEvents(viewModel)
+        advanceUntilIdle()
+
+        viewModel.onAction(SplashAction.StartClick)
+        advanceUntilIdle()
+
+        assertThat(events).containsExactly(SplashEvent.StartButtonClick)
+    }
+
     // backgroundScope: 테스트가 끝나면 자동으로 수집 취소
     private fun TestScope.collectEvents(viewModel: SplashScreenViewModel): List<SplashEvent> {
         val events = mutableListOf<SplashEvent>()

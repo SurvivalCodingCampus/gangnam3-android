@@ -53,26 +53,21 @@ fun SplashScreenRoot(
     val disconnectedMessage = stringResource(R.string.network_disconnected_message)
     val connectedMessage = stringResource(R.string.network_connected_message)
 
-    // 일회성 이벤트 수집 -> 스낵바는 화면(Root)에서만 띄움
+    // 일회성 이벤트 수집 -> 스낵바와 화면 이동은 화면(Root)에서만 처리
     LaunchedEffect(viewModel.event) {
         viewModel.event.collect { event ->
             when (event) {
                 SplashEvent.ShowNetworkDisconnectedMessage -> snackbarHostState.showSnackbar(disconnectedMessage)
                 SplashEvent.ShowNetworkConnectedMessage -> snackbarHostState.showSnackbar(connectedMessage)
+                SplashEvent.StartButtonClick -> onStartClick()
             }
-        }
-    }
-
-    val onAction: (SplashAction) -> Unit = { action ->
-        when (action) {
-            // 네비게이션은 Root가 처리
-            SplashAction.StartClick -> onStartClick()
         }
     }
 
     SplashScreen(
         state = state,
-        onAction = onAction,
+        // 모든 행동은 ViewModel로 (가로채는 곳 없음)
+        onAction = viewModel::onAction,
         snackbarHostState = snackbarHostState,
     )
 }

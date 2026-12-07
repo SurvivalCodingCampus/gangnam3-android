@@ -7,4 +7,7 @@ sealed interface SplashEvent {
 
     // 네트워크 다시 연결됨 스낵바
     data object ShowNetworkConnectedMessage : SplashEvent
+
+    // Start Cooking 버튼 클릭됨 (화면 이동은 Root가 처리)
+    data object StartButtonClick : SplashEvent
 }
