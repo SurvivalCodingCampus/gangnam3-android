@@ -42,6 +42,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOf
 import org.koin.androidx.compose.koinViewModel
 import com.suwonsmartapp.recipeapp.R
 import com.suwonsmartapp.recipeapp.core.presentation.component.input.SearchField
@@ -59,16 +62,11 @@ fun SearchRecipesScreenRoot(
     viewModel: SearchRecipesScreenViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val snackbarHostState = remember { SnackbarHostState() }
 
-    // 일회성 이벤트 수집 -> 스낵바와 화면 이동은 화면(Root)에서만 처리
+    // 화면 이동 이벤트만 Root에서 처리 (스낵바는 Screen이 처리)
     LaunchedEffect(viewModel.event) {
         viewModel.event.collect { event ->
-            when (event) {
-                SearchRecipesEvent.ShowFilterAppliedMessage -> snackbarHostState.showSnackbar("필터가 적용되었습니다")
-                SearchRecipesEvent.ShowFilterCanceledMessage -> snackbarHostState.showSnackbar("필터가 취소되었습니다")
-                SearchRecipesEvent.BackButtonClick -> onBackClick()
-            }
+            if (event == SearchRecipesEvent.BackButtonClick) onBackClick()
         }
     }
 
@@ -76,7 +74,7 @@ fun SearchRecipesScreenRoot(
         state = state,
         // 모든 행동은 ViewModel로 (가로채는 곳 없음)
         onAction = viewModel::onAction,
-        snackbarHostState = snackbarHostState,
+        event = viewModel.event,
     )
 
     // 필터 하단 시트는 Screen 밖(Root)에 둠 -> Screen은 화면만 그려서 테스트/프리뷰가 쉬움
@@ -104,9 +102,21 @@ fun SearchRecipesScreen(
     state: SearchUiState,
     onAction: (SearchRecipesAction) -> Unit,
     modifier: Modifier = Modifier,
-    // 밖에서 넘겨받음 -> Root는 이벤트로, 테스트/프리뷰는 직접 showSnackbar 호출 가능
-    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    // 일회성 이벤트 -> 스낵바 표시는 Screen 내부에서 처리
+    event: Flow<SearchRecipesEvent> = emptyFlow(),
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(event) {
+        event.collect { event ->
+            when (event) {
+                SearchRecipesEvent.ShowFilterAppliedMessage -> snackbarHostState.showSnackbar("필터가 적용되었습니다")
+                SearchRecipesEvent.ShowFilterCanceledMessage -> snackbarHostState.showSnackbar("필터가 취소되었습니다")
+                SearchRecipesEvent.BackButtonClick -> Unit // 화면 이동은 Root가 처리
+            }
+        }
+    }
+
     Scaffold(
         modifier = modifier,
         snackbarHost = { AppSnackbarHost(hostState = snackbarHostState) },
@@ -306,15 +316,10 @@ private fun SearchRecipesScreenResultPreview() {
 @Preview(showBackground = true, name = "Snackbar")
 @Composable
 private fun SearchRecipesScreenSnackbarPreview() {
-    val snackbarHostState = remember { SnackbarHostState() }
-    LaunchedEffect(Unit) {
-        snackbarHostState.showSnackbar("필터가 적용되었습니다")
-    }
-
     SearchRecipesScreen(
         state = SearchUiState(result = SearchResult.Success(previewRecipes)),
         onAction = {},
-        snackbarHostState = snackbarHostState,
+        event = flowOf(SearchRecipesEvent.ShowFilterAppliedMessage),
     )
 }
 
