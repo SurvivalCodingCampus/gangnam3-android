@@ -3,6 +3,7 @@ package com.suwonsmartapp.recipeapp.recipe.presentation.search_recipes
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.suwonsmartapp.recipeapp.core.network.NetworkError
 import com.suwonsmartapp.recipeapp.core.network.Result
 import com.suwonsmartapp.recipeapp.core.network.toMessage
@@ -11,8 +12,10 @@ import com.suwonsmartapp.recipeapp.recipe.domain.repositories.RecipeRepository
 import com.suwonsmartapp.recipeapp.recipe.presentation.model.FilterCategory
 import com.suwonsmartapp.recipeapp.recipe.presentation.model.FilterTime
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
@@ -27,6 +30,9 @@ class SearchRecipesScreenViewModel(
 ) : ViewModel() {
     private val _state = MutableStateFlow(SearchUiState())
     val state: StateFlow<SearchUiState> = _state.asStateFlow()
+
+    private val _event = MutableSharedFlow<SearchRecipesEvent>()
+    val event = _event.asSharedFlow()
 
     init {
         observeSearch()
@@ -82,6 +88,10 @@ class SearchRecipesScreenViewModel(
                     category = action.category,
                 )
                 _state.update { it.copy(filter = filter, isFilterSheetVisible = false) }
+                // 필터 적용 이벤트 발송 (한 번만 소비되는 일회성 이벤트)
+                viewModelScope.launch {
+                    _event.emit(SearchRecipesEvent.ShowFilterAppliedMessage)
+                }
             }
 
             SearchRecipesAction.FilterClick -> {
@@ -90,6 +100,10 @@ class SearchRecipesScreenViewModel(
 
             SearchRecipesAction.FilterDismissed -> {
                 _state.update { it.copy(isFilterSheetVisible = false) }
+                // 필터 취소 이벤트 발송
+                viewModelScope.launch {
+                    _event.emit(SearchRecipesEvent.ShowFilterCanceledMessage)
+                }
             }
 
             // 네비게이션은 Root에서 처리

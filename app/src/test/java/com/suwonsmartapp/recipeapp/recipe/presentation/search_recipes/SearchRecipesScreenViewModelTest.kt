@@ -11,7 +11,11 @@ import com.suwonsmartapp.recipeapp.recipe.presentation.model.FilterRate
 import com.suwonsmartapp.recipeapp.recipe.presentation.model.FilterTime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -210,6 +214,52 @@ class SearchRecipesScreenViewModelTest {
         viewModel.onAction(SearchRecipesAction.FilterApplied(time = FilterTime.ALL, minRate = null, category = FilterCategory.CHINESE))
 
         assertThat(viewModel.state.value.isFilterSheetVisible).isFalse()
+    }
+
+    @Test
+    fun `필터를 적용하면 적용 스낵바 이벤트가 발생한다`() = runTest {
+        val viewModel = SearchRecipesScreenViewModel(repository)
+        val events = collectEvents(viewModel)
+
+        viewModel.onAction(SearchRecipesAction.FilterApplied(time = FilterTime.ALL, minRate = null, category = FilterCategory.CHINESE))
+        advanceUntilIdle()
+
+        assertThat(events).containsExactly(SearchRecipesEvent.ShowFilterAppliedMessage)
+    }
+
+    @Test
+    fun `필터 시트를 닫으면 취소 스낵바 이벤트가 발생한다`() = runTest {
+        val viewModel = SearchRecipesScreenViewModel(repository)
+        val events = collectEvents(viewModel)
+
+        viewModel.onAction(SearchRecipesAction.FilterClick)
+        viewModel.onAction(SearchRecipesAction.FilterDismissed)
+        advanceUntilIdle()
+
+        assertThat(events).containsExactly(SearchRecipesEvent.ShowFilterCanceledMessage)
+    }
+
+    @Test
+    fun `필터 시트를 열기만 하면 스낵바 이벤트가 없다`() = runTest {
+        val viewModel = SearchRecipesScreenViewModel(repository)
+        val events = collectEvents(viewModel)
+
+        viewModel.onAction(SearchRecipesAction.FilterClick)
+        advanceUntilIdle()
+
+        assertThat(events).isEmpty()
+    }
+
+    // event는 SharedFlow라 emit 전에 미리 구독해둬야 받을 수 있음
+    // backgroundScope: 테스트가 끝나면 자동으로 수집 취소
+    private fun TestScope.collectEvents(
+        viewModel: SearchRecipesScreenViewModel,
+    ): List<SearchRecipesEvent> {
+        val events = mutableListOf<SearchRecipesEvent>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.event.toList(events)
+        }
+        return events
     }
 
     // Success일 때 레시피 목록을 꺼냄 (Success가 아니면 테스트 실패)

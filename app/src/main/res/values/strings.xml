@@ -8,4 +8,6 @@
     <string name="splash_content_description">Simple way to find Tasty Recipe</string>
     <string name="splash_start_cooking">Start Cooking</string>
     <string name="splash_arrow_forward">Arrow forward</string>
+    <string name="network_disconnected_message">네트워크에 연결되어 있지 않습니다</string>
+    <string name="network_connected_message">네트워크가 연결되었습니다</string>
 </resources>
