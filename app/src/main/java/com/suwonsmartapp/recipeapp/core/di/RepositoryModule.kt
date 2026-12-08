@@ -32,11 +32,13 @@ val repositoryModule = module {
     // Fake는 생성자 기본값(statusCode, json)을 써야 해서 직접 생성
     // singleOf는 기본값을 무시하고 모든 파라미터를 get()으로 찾으려다 크래시남
     single<RecipeDataSource> { FakeRecipeDataSource() }
-    single<BookmarkDataSource> { FakeBookmarkDataSource() }
+    // 저장 화면 스크롤 테스트용: 레시피 1~10 전부 북마크
+    single<BookmarkDataSource> { FakeBookmarkDataSource(initialBookmarkIds = (1L..10L).toSet()) }
     single<IngredientDataSource> { FakeIngredientDataSource() }
     single<ProcedureDataSource> { FakeProcedureDataSource() }
     single<UserDataSource> { FakeUserDataSource() }
-    single<AuthDataSource> { FakeAuthDataSource() }
+    // 개발 중: 아무것도 안 쳐도 Sign In 버튼만 누르면 통과
+    single<AuthDataSource> { FakeAuthDataSource(skipValidation = true) }
 
     // bind 인터페이스 이름으로도 찾을 수 있게 해줌
     singleOf(::RecipeRepositoryImpl) bind RecipeRepository::class
