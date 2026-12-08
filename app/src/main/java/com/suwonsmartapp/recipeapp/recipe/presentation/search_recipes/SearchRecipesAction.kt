@@ -22,6 +22,6 @@ sealed interface SearchRecipesAction {
     // 하단 시트 닫기
     data object FilterDismissed : SearchRecipesAction
 
-    // 뒤로가기 (네비게이션이라 Root에서 처리)
+    // 뒤로가기 버튼 클릭 (네비게이션이라 Root에서 처리)
     data object BackClick : SearchRecipesAction
 }

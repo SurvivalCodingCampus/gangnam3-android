@@ -61,27 +61,21 @@ fun SearchRecipesScreenRoot(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    // 일회성 이벤트 수집 (시트 표시 여부와 상관없이 화면이 떠 있는 동안 계속 수집)
+    // 일회성 이벤트 수집 -> 스낵바와 화면 이동은 화면(Root)에서만 처리
     LaunchedEffect(viewModel.event) {
         viewModel.event.collect { event ->
             when (event) {
                 SearchRecipesEvent.ShowFilterAppliedMessage -> snackbarHostState.showSnackbar("필터가 적용되었습니다")
                 SearchRecipesEvent.ShowFilterCanceledMessage -> snackbarHostState.showSnackbar("필터가 취소되었습니다")
+                SearchRecipesEvent.BackButtonClick -> onBackClick()
             }
-        }
-    }
-
-    val onAction: (SearchRecipesAction) -> Unit = { action ->
-        when (action) {
-            // 네비게이션은 Root가 처리
-            SearchRecipesAction.BackClick -> onBackClick()
-            else -> viewModel.onAction(action)
         }
     }
 
     SearchRecipesScreen(
         state = state,
-        onAction = onAction,
+        // 모든 행동은 ViewModel로 (가로채는 곳 없음)
+        onAction = viewModel::onAction,
         snackbarHostState = snackbarHostState,
     )
 
@@ -91,7 +85,7 @@ fun SearchRecipesScreenRoot(
         FilterSearchBottomSheet(
             initialState = state.filter,
             onFilterClick = { filter ->
-                onAction(
+                viewModel.onAction(
                     SearchRecipesAction.FilterApplied(
                         time = filter.time,
                         minRate = filter.rate,
@@ -99,7 +93,7 @@ fun SearchRecipesScreenRoot(
                     ),
                 )
             },
-            onDismissRequest = { onAction(SearchRecipesAction.FilterDismissed) },
+            onDismissRequest = { viewModel.onAction(SearchRecipesAction.FilterDismissed) },
         )
     }
 }
