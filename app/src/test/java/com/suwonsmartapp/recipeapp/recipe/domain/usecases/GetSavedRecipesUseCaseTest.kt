@@ -2,67 +2,37 @@
 
 package com.suwonsmartapp.recipeapp.recipe.domain.usecases
 
-import com.suwonsmartapp.recipeapp.core.network.NetworkError
-import com.suwonsmartapp.recipeapp.core.network.Result
-import com.suwonsmartapp.recipeapp.core.network.StatusCode
-import com.suwonsmartapp.recipeapp.recipe.data.datasources.FakeBookmarkDataSource
-import com.suwonsmartapp.recipeapp.recipe.data.datasources.FakeRecipeDataSource
-import com.suwonsmartapp.recipeapp.recipe.data.repositories.BookmarkRepositoryImpl
-import com.suwonsmartapp.recipeapp.recipe.data.repositories.RecipeRepositoryImpl
+import com.suwonsmartapp.recipeapp.recipe.data.repositories.FakeBookmarkRepository
+import com.suwonsmartapp.recipeapp.recipe.data.repositories.testRecipes
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 class GetSavedRecipesUseCaseTest {
     @Test
-    fun `북마크한 id의 레시피만 돌려준다`() = runTest {
-        val useCase = GetSavedRecipesUseCase(
-            recipeRepository = RecipeRepositoryImpl(FakeRecipeDataSource()),
-            bookmarkRepository = BookmarkRepositoryImpl(
-                FakeBookmarkDataSource(initialBookmarkIds = setOf(2L, 4L)),
-            ),
-        )
+    fun `저장된 레시피를 돌려준다`() = runTest {
+        val useCase = GetSavedRecipesUseCase(FakeBookmarkRepository(testRecipes(2L, 4L)))
 
-        val result = useCase() as Result.Success
+        val recipes = useCase().first()
 
-        assertThat(result.value.map { it.id }).containsExactly(2L, 4L)
+        assertThat(recipes.map { it.id }).containsExactly(2L, 4L)
     }
 
     @Test
     fun `북마크가 없으면 빈 목록이다`() = runTest {
-        val useCase = GetSavedRecipesUseCase(
-            recipeRepository = RecipeRepositoryImpl(FakeRecipeDataSource()),
-            bookmarkRepository = BookmarkRepositoryImpl(
-                FakeBookmarkDataSource(initialBookmarkIds = emptySet()),
-            ),
-        )
+        val useCase = GetSavedRecipesUseCase(FakeBookmarkRepository())
 
-        val result = useCase() as Result.Success
-
-        assertThat(result.value).isEmpty()
+        assertThat(useCase().first()).isEmpty()
     }
 
     @Test
-    fun `북마크 조회가 실패하면 에러를 돌려준다`() = runTest {
-        val useCase = GetSavedRecipesUseCase(
-            recipeRepository = RecipeRepositoryImpl(FakeRecipeDataSource()),
-            bookmarkRepository = BookmarkRepositoryImpl(
-                FakeBookmarkDataSource(statusCode = StatusCode.InternalServerError),
-            ),
-        )
+    fun `북마크가 추가되면 새 목록이 온다`() = runTest {
+        val repository = FakeBookmarkRepository()
+        val useCase = GetSavedRecipesUseCase(repository)
 
-        assertThat(useCase()).isEqualTo(Result.Error(NetworkError.SERVER_ERR))
-    }
+        repository.addBookmark(testRecipes(1L).single())
 
-    @Test
-    fun `레시피 조회가 실패하면 에러를 돌려준다`() = runTest {
-        val useCase = GetSavedRecipesUseCase(
-            recipeRepository = RecipeRepositoryImpl(
-                FakeRecipeDataSource(statusCode = StatusCode.NotFound),
-            ),
-            bookmarkRepository = BookmarkRepositoryImpl(FakeBookmarkDataSource()),
-        )
-
-        assertThat(useCase()).isEqualTo(Result.Error(NetworkError.CLIENT_ERR))
+        assertThat(useCase().first().map { it.id }).containsExactly(1L)
     }
 }

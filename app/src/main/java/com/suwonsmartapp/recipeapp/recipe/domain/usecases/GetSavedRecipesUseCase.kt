@@ -1,25 +1,12 @@
 package com.suwonsmartapp.recipeapp.recipe.domain.usecases
 
-import com.suwonsmartapp.recipeapp.core.network.NetworkError
-import com.suwonsmartapp.recipeapp.core.network.Result
 import com.suwonsmartapp.recipeapp.recipe.domain.entities.Recipe
 import com.suwonsmartapp.recipeapp.recipe.domain.repositories.BookmarkRepository
-import com.suwonsmartapp.recipeapp.recipe.domain.repositories.RecipeRepository
+import kotlinx.coroutines.flow.Flow
 
-// 북마크 id(BookmarkRepository) + 레시피 정보(RecipeRepository)를 합쳐서 저장된 레시피 목록을 만듦
+// 저장된 레시피 목록 (북마크가 바뀌면 새 목록이 자동으로 옴)
 class GetSavedRecipesUseCase(
-    private val recipeRepository: RecipeRepository,
     private val bookmarkRepository: BookmarkRepository,
 ) {
-    suspend operator fun invoke(): Result<List<Recipe>, NetworkError> {
-        val bookmarkIds = when (val result = bookmarkRepository.getBookmarkIds()) {
-            is Result.Success -> result.value
-            is Result.Error -> return result
-        }
-
-        return when (val result = recipeRepository.getRecipes()) {
-            is Result.Success -> Result.Success(result.value.filter { it.id in bookmarkIds })
-            is Result.Error -> result
-        }
-    }
+    operator fun invoke(): Flow<List<Recipe>> = bookmarkRepository.getBookmarkedRecipes()
 }

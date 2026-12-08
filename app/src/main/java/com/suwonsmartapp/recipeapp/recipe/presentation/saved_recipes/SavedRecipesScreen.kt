@@ -152,7 +152,6 @@ private fun SavedRecipesContent(
 
             is SavedRecipesResult.Success -> SavedRecipeList(
                 recipes = result.recipes,
-                unbookmarkedIds = state.unbookmarkedIds,
                 listState = listState,
                 onAction = onAction,
             )
@@ -163,7 +162,6 @@ private fun SavedRecipesContent(
 @Composable
 private fun SavedRecipeList(
     recipes: List<Recipe>,
-    unbookmarkedIds: Set<Long>,
     listState: LazyListState,
     onAction: (SavedRecipesAction) -> Unit,
 ) {
@@ -191,7 +189,8 @@ private fun SavedRecipeList(
                 // 우측하단: 시간, 북마크
                 RecipeTimeBookmark(
                     time = recipe.time,
-                    isBookmarked = recipe.id !in unbookmarkedIds,
+                    // 저장 목록에 있는 건 전부 북마크된 레시피
+                    isBookmarked = true,
                     onBookmarkClick = { onAction(SavedRecipesAction.BookmarkClick(recipe.id)) },
                 )
             }
@@ -233,17 +232,14 @@ private fun SavedRecipesScreenSuccessPreview() {
             ingredients = emptyList(),
         )
     }
-    var unbookmarkedIds by remember { mutableStateOf(setOf(2L, 5L)) }
+    var savedRecipes by remember { mutableStateOf(recipes) }
 
+    // 북마크를 누르면 목록에서 빠짐 (실제 앱에서 Room Flow가 하는 일을 흉내)
     SavedRecipesScreen(
-        state = SavedRecipesUiState(
-            result = SavedRecipesResult.Success(recipes),
-            unbookmarkedIds = unbookmarkedIds,
-        ),
+        state = SavedRecipesUiState(result = SavedRecipesResult.Success(savedRecipes)),
         onAction = { action ->
             if (action is SavedRecipesAction.BookmarkClick) {
-                val ids = unbookmarkedIds
-                unbookmarkedIds = if (action.recipeId in ids) ids - action.recipeId else ids + action.recipeId
+                savedRecipes = savedRecipes.filterNot { it.id == action.recipeId }
             }
         },
     )
