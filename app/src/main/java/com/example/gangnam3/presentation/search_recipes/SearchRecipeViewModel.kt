@@ -6,11 +6,12 @@ import com.example.gangnam3.core.util.Result
 import com.example.gangnam3.domain.model.Recipe
 import com.example.gangnam3.domain.repository.RecipeRepository
 import com.example.gangnam3.domain.use_case.ToggleBookmarkUseCase
-import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -22,8 +23,8 @@ class SearchRecipeViewModel(
     private val _state = MutableStateFlow(SearchUiState(isLoading = true))
     val state: StateFlow<SearchUiState> = _state.asStateFlow()
 
-    private val _sideEffect = Channel<SearchRecipeSideEffect>(Channel.BUFFERED)
-    val sideEffect = _sideEffect.receiveAsFlow()
+    private val _event = MutableSharedFlow<SearchRecipeEvent>()
+    val event: SharedFlow<SearchRecipeEvent> = _event.asSharedFlow()
 
     private var allRecipes: List<Recipe> = emptyList()
 
@@ -49,15 +50,15 @@ class SearchRecipeViewModel(
             is SearchRecipeAction.OpenFilterSheet -> {
                 _state.update { it.copy(isFilterSheetVisible = true) }
             }
-            is SearchRecipeAction.DismissFilterSheet -> {
+            is SearchRecipeAction.FilterCancelled -> {
                 _state.update { it.copy(isFilterSheetVisible = false) }
-                sendSideEffect(SearchRecipeSideEffect.DismissFilterBottomSheet)
+                emitEvent(SearchRecipeEvent.ShowSnackbar("필터가 취소되었습니다"))
             }
             is SearchRecipeAction.RecipeClicked -> {
-                sendSideEffect(SearchRecipeSideEffect.NavigateToRecipeDetail(action.recipeId))
+                emitEvent(SearchRecipeEvent.NavigateToRecipeDetail(action.recipeId))
             }
             is SearchRecipeAction.BackClicked -> {
-                sendSideEffect(SearchRecipeSideEffect.NavigateBack)
+                emitEvent(SearchRecipeEvent.NavigateBack)
             }
         }
     }
@@ -76,8 +77,8 @@ class SearchRecipeViewModel(
                 }
             } catch (e: Exception) {
                 _state.update { it.copy(isLoading = false) }
-                sendSideEffect(
-                    SearchRecipeSideEffect.ShowToast(
+                emitEvent(
+                    SearchRecipeEvent.ShowSnackbar(
                         message = e.message ?: "네트워크 오류가 발생했습니다."
                     )
                 )
@@ -119,13 +120,13 @@ class SearchRecipeViewModel(
                 isFilterSheetVisible = false
             )
         }
-        sendSideEffect(SearchRecipeSideEffect.DismissFilterBottomSheet)
+        emitEvent(SearchRecipeEvent.ShowSnackbar("필터가 적용되었습니다"))
     }
 
     private fun toggleBookmark(recipeId: String) {
         val numericId = recipeId.toIntOrNull()
         if (numericId == null) {
-            sendSideEffect(SearchRecipeSideEffect.ShowToast("잘못된 레시피 ID입니다."))
+            emitEvent(SearchRecipeEvent.ShowSnackbar("잘못된 레시피 ID입니다."))
             return
         }
 
@@ -150,7 +151,7 @@ class SearchRecipeViewModel(
                     }
                 }
                 is Result.Error -> {
-                    sendSideEffect(SearchRecipeSideEffect.ShowToast(result.message))
+                    emitEvent(SearchRecipeEvent.ShowSnackbar(result.message))
                 }
             }
         }
@@ -173,9 +174,9 @@ class SearchRecipeViewModel(
         }
     }
 
-    private fun sendSideEffect(effect: SearchRecipeSideEffect) {
+    private fun emitEvent(event: SearchRecipeEvent) {
         viewModelScope.launch {
-            _sideEffect.send(effect)
+            _event.emit(event)
         }
     }
 }

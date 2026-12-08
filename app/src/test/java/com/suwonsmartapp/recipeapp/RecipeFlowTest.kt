@@ -1,3 +1,5 @@
+package com.suwonsmartapp.recipeapp
+
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.runBlocking

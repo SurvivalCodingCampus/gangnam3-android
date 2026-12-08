@@ -1,11 +1,14 @@
 package com.example.gangnam3.presentation.search_recipes
 
-import android.widget.Toast
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
@@ -16,30 +19,32 @@ fun SearchRecipeRoot(
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
 
-    LaunchedEffect(viewModel.sideEffect) {
-        viewModel.sideEffect.collect { effect ->
-            when (effect) {
-                is SearchRecipeSideEffect.ShowToast -> {
-                    Toast.makeText(context, effect.message, Toast.LENGTH_SHORT).show()
+    LaunchedEffect(viewModel.event) {
+        viewModel.event.collect { event ->
+            when (event) {
+                is SearchRecipeEvent.ShowSnackbar -> {
+                    snackbarHostState.showSnackbar(event.message)
                 }
-                is SearchRecipeSideEffect.DismissFilterBottomSheet -> {
-                    // ModalBottomSheet state를 사용하는 경우 sheetState.hide() 처리
+                is SearchRecipeEvent.NavigateToRecipeDetail -> {
+                    onNavigateToRecipeDetail(event.recipeId)
                 }
-                is SearchRecipeSideEffect.NavigateToRecipeDetail -> {
-                    onNavigateToRecipeDetail(effect.recipeId)
-                }
-                is SearchRecipeSideEffect.NavigateBack -> {
+                is SearchRecipeEvent.NavigateBack -> {
                     onNavigateBack()
                 }
             }
         }
     }
 
-    SearchRecipeScreen(
-        state = state,
-        onAction = viewModel::onAction,
-        modifier = modifier
-    )
+    Scaffold(
+        modifier = modifier,
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+    ) { innerPadding ->
+        SearchRecipeScreen(
+            state = state,
+            onAction = viewModel::onAction,
+            modifier = Modifier.padding(innerPadding)
+        )
+    }
 }

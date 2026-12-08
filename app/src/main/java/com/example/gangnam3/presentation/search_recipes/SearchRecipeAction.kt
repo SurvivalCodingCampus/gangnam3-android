@@ -7,9 +7,9 @@ sealed interface SearchRecipeAction {
         val minRate: Int,
         val category: String
     ) : SearchRecipeAction
+    data object FilterCancelled : SearchRecipeAction
     data class BookmarkToggled(val recipeId: String) : SearchRecipeAction
     data object OpenFilterSheet : SearchRecipeAction
-    data object DismissFilterSheet : SearchRecipeAction
     data class RecipeClicked(val recipeId: Int) : SearchRecipeAction
     data object BackClicked : SearchRecipeAction
 }

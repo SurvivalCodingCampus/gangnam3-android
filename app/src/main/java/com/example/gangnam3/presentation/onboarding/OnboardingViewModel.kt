@@ -12,15 +12,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-data class OnboardingState(
-    val isNetworkConnected: Boolean = true
-)
-
-sealed interface OnboardingEvent {
-    data class ShowSnackbar(val message: String) : OnboardingEvent
-    data object NavigateToHome : OnboardingEvent
-}
-
 class OnboardingViewModel(
     private val networkMonitor: NetworkMonitor
 ) : ViewModel() {
