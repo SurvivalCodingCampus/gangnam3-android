@@ -16,6 +16,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -59,14 +62,26 @@ class SavedRecipesScreenViewModelTest {
         return viewModel
     }
 
+    // event는 SharedFlow라 emit 전에 미리 구독해둬야 받을 수 있음
+    // backgroundScope: 테스트가 끝나면 자동으로 수집 취소
+    private fun TestScope.collectEvents(
+        viewModel: SavedRecipesScreenViewModel,
+    ): List<SavedRecipesEvent> {
+        val events = mutableListOf<SavedRecipesEvent>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.event.toList(events)
+        }
+        return events
+    }
+
     private fun SavedRecipesScreenViewModel.success() =
-        state.value as SavedRecipesState.Success
+        state.value.result as SavedRecipesResult.Success
 
     @Test
     fun `생성 직후에는 Loading 상태다`() = runTest {
         val viewModel = createViewModel()
 
-        assertThat(viewModel.state.value).isEqualTo(SavedRecipesState.Loading)
+        assertThat(viewModel.state.value.result).isEqualTo(SavedRecipesResult.Loading)
     }
 
     @Test
@@ -89,11 +104,11 @@ class SavedRecipesScreenViewModelTest {
         val viewModel = loadedViewModel()
         val target = viewModel.success().recipes.first()
 
-        viewModel.onBookmarkClick(target)
+        viewModel.onAction(SavedRecipesAction.BookmarkClick(target.id))
         advanceUntilIdle()
 
         assertThat(viewModel.success().recipes).hasSize(3)
-        assertThat(viewModel.unbookmarkedIds.value).containsExactly(target.id)
+        assertThat(viewModel.state.value.unbookmarkedIds).containsExactly(target.id)
     }
 
     @Test
@@ -101,7 +116,7 @@ class SavedRecipesScreenViewModelTest {
         val viewModel = loadedViewModel()
         val target = viewModel.success().recipes.first()
 
-        viewModel.onBookmarkClick(target)
+        viewModel.onAction(SavedRecipesAction.BookmarkClick(target.id))
         advanceUntilIdle()
 
         val ids = (bookmarkRepository.getBookmarkIds() as Result.Success).value
@@ -113,14 +128,25 @@ class SavedRecipesScreenViewModelTest {
         val viewModel = loadedViewModel()
         val target = viewModel.success().recipes.first()
 
-        viewModel.onBookmarkClick(target)
+        viewModel.onAction(SavedRecipesAction.BookmarkClick(target.id))
         advanceUntilIdle()
-        viewModel.onBookmarkClick(target)
+        viewModel.onAction(SavedRecipesAction.BookmarkClick(target.id))
         advanceUntilIdle()
 
-        assertThat(viewModel.unbookmarkedIds.value).isEmpty()
+        assertThat(viewModel.state.value.unbookmarkedIds).isEmpty()
         val ids = (bookmarkRepository.getBookmarkIds() as Result.Success).value
         assertThat(ids).contains(target.id)
+    }
+
+    @Test
+    fun `레시피를 누르면 상세 이동 이벤트가 발생한다`() = runTest {
+        val viewModel = loadedViewModel()
+        val events = collectEvents(viewModel)
+
+        viewModel.onAction(SavedRecipesAction.RecipeClick(3L))
+        advanceUntilIdle()
+
+        assertThat(events).containsExactly(SavedRecipesEvent.NavigateToRecipeDetail(3L))
     }
 
     @Test
@@ -130,7 +156,7 @@ class SavedRecipesScreenViewModelTest {
         )
         val viewModel = loadedViewModel(bookmarkRepository = errorRepository)
 
-        assertThat(viewModel.state.value).isEqualTo(SavedRecipesState.Error("서버 문제"))
+        assertThat(viewModel.state.value.result).isEqualTo(SavedRecipesResult.Error("서버 문제"))
     }
 
     @Test
@@ -140,6 +166,6 @@ class SavedRecipesScreenViewModelTest {
         )
         val viewModel = loadedViewModel(recipeRepository = errorRepository)
 
-        assertThat(viewModel.state.value).isEqualTo(SavedRecipesState.Error("서버 문제"))
+        assertThat(viewModel.state.value.result).isEqualTo(SavedRecipesResult.Error("서버 문제"))
     }
 }
