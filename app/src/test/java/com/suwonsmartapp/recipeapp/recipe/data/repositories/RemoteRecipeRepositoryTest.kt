@@ -1,27 +1,30 @@
 package com.suwonsmartapp.recipeapp.recipe.data.repositories
 
-import com.suwonsmartapp.recipeapp.core.network.NetworkError
-import com.suwonsmartapp.recipeapp.core.network.Result
+import assertk.assertThat
+import assertk.assertions.hasSize
+import assertk.assertions.isEmpty
+import assertk.assertions.isEqualTo
+import com.suwonsmartapp.recipeapp.core.domain.DataError
+import com.suwonsmartapp.recipeapp.core.domain.Result
 import com.suwonsmartapp.recipeapp.core.network.StatusCode
 import com.suwonsmartapp.recipeapp.recipe.data.datasources.FakeRecipeDataSource
 import com.suwonsmartapp.recipeapp.recipe.domain.entities.Recipe
 import com.suwonsmartapp.recipeapp.recipe.domain.repositories.RecipeRepository
 import kotlinx.coroutines.test.runTest
-import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
-class RecipeRepositoryImplTest {
-    private val repository: RecipeRepository = RecipeRepositoryImpl(FakeRecipeDataSource())
+class RemoteRecipeRepositoryTest {
+    private val repository: RecipeRepository = RemoteRecipeRepository(FakeRecipeDataSource())
 
     private suspend fun getAllRecipes(): List<Recipe> =
-        (repository.getRecipes() as Result.Success).value
+        (repository.getRecipes() as Result.Success).data
 
     @Test
     fun `getRecipes - 전체 레시피 10개를 반환한다`() = runTest {
         val recipes = getAllRecipes()
 
         assertThat(recipes).hasSize(10)
-        assertThat(recipes.map { it.id }).containsExactlyElementsOf(1L..10L)
+        assertThat(recipes.map { it.id }).isEqualTo((1L..10L).toList())
     }
 
     @Test
@@ -53,23 +56,23 @@ class RecipeRepositoryImplTest {
     }
 
     @Test
-    fun `getRecipes - JSON이 깨지면 PARSE_ERR를 반환한다`() = runTest {
-        val brokenRepository = RecipeRepositoryImpl(FakeRecipeDataSource(recipesJson = "{ broken json"))
+    fun `getRecipes - JSON이 깨지면 SERIALIZATION을 반환한다`() = runTest {
+        val brokenRepository = RemoteRecipeRepository(FakeRecipeDataSource(recipesJson = "{ broken json"))
 
-        assertThat(brokenRepository.getRecipes()).isEqualTo(Result.Error(NetworkError.PARSE_ERR))
+        assertThat(brokenRepository.getRecipes()).isEqualTo(Result.Error(DataError.Network.SERIALIZATION))
     }
 
     @Test
-    fun `getRecipes - 5xx 응답이면 SERVER_ERR를 반환한다`() = runTest {
-        val serverErrorRepository = RecipeRepositoryImpl(FakeRecipeDataSource(statusCode = StatusCode.InternalServerError))
+    fun `getRecipes - 5xx 응답이면 SERVER_ERROR를 반환한다`() = runTest {
+        val serverErrorRepository = RemoteRecipeRepository(FakeRecipeDataSource(statusCode = StatusCode.InternalServerError))
 
-        assertThat(serverErrorRepository.getRecipes()).isEqualTo(Result.Error(NetworkError.SERVER_ERR))
+        assertThat(serverErrorRepository.getRecipes()).isEqualTo(Result.Error(DataError.Network.SERVER_ERROR))
     }
 
     @Test
-    fun `getRecipes - 4xx 응답이면 CLIENT_ERR를 반환한다`() = runTest {
-        val clientErrorRepository = RecipeRepositoryImpl(FakeRecipeDataSource(statusCode = StatusCode.NotFound))
+    fun `getRecipes - 404 응답이면 NOT_FOUND를 반환한다`() = runTest {
+        val clientErrorRepository = RemoteRecipeRepository(FakeRecipeDataSource(statusCode = StatusCode.NotFound))
 
-        assertThat(clientErrorRepository.getRecipes()).isEqualTo(Result.Error(NetworkError.CLIENT_ERR))
+        assertThat(clientErrorRepository.getRecipes()).isEqualTo(Result.Error(DataError.Network.NOT_FOUND))
     }
 }
