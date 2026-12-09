@@ -40,6 +40,19 @@
                     android:host="recipes"
                     android:scheme="myapp" />
             </intent-filter>
+
+            <!-- 앱 링크: https://{host}/recipes/saved, https://{host}/recipes/{recipe_id} -->
+            <!-- autoVerify: https://{host}/.well-known/assetlinks.json 으로 소유 검증 -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="https" />
+                <data android:host="${appLinkHost}" />
+                <data android:pathPrefix="/recipes/" />
+            </intent-filter>
         </activity>
     </application>
 

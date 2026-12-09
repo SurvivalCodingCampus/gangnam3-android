@@ -34,37 +34,29 @@ fun NavigationRoot(
     // 하단 탭 전용 내부 백스택 (딥링크로 탭을 바꿀 수 있게 여기로 끌어올림)
     val backStack = rememberNavBackStack(Route.Home)
 
-    // 딥링크
-    // myapp://recipes/saved -> 저장 레시피 탭
-    // myapp://recipes/detail/{recipe_id} -> 저장 레시피 탭 위에 상세
+    // 딥링크 / 앱 링크 (형식은 DeepLink.kt 참고)
+    // 저장 레시피 -> 저장 레시피 탭, 상세 -> 저장 레시피 탭 위에 상세
     LaunchedEffect(deepLinkUri) {
         if (deepLinkUri != null) {
-            val uri = deepLinkUri.toUri()
-            if (uri.scheme == "myapp" && uri.host == "recipes") {
-                val segments = uri.pathSegments
+            when (val deepLink = deepLinkUri.toUri().toDeepLink()) {
+                DeepLink.SavedRecipes -> {
+                    topLevelBackStack.clear()
+                    backStack.clear()
 
-                when {
-                    segments == listOf("saved") -> {
-                        topLevelBackStack.clear()
-                        backStack.clear()
-
-                        topLevelBackStack.add(Route.Main)
-                        backStack.add(Route.SavedRecipes)
-                    }
-
-                    segments.size == 2 && segments[0] == "detail" -> {
-                        val recipeId = segments[1].toLongOrNull()
-
-                        if (recipeId != null) {
-                            topLevelBackStack.clear()
-                            backStack.clear()
-
-                            topLevelBackStack.add(Route.Main)
-                            backStack.add(Route.SavedRecipes)
-                            topLevelBackStack.add(Route.RecipeDetail(recipeId))
-                        }
-                    }
+                    topLevelBackStack.add(Route.Main)
+                    backStack.add(Route.SavedRecipes)
                 }
+
+                is DeepLink.RecipeDetail -> {
+                    topLevelBackStack.clear()
+                    backStack.clear()
+
+                    topLevelBackStack.add(Route.Main)
+                    backStack.add(Route.SavedRecipes)
+                    topLevelBackStack.add(Route.RecipeDetail(deepLink.recipeId))
+                }
+
+                null -> Unit
             }
 
             // 같은 링크를 다시 열어도 LaunchedEffect가 돌도록 처리 후 비움

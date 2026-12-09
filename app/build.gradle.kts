@@ -21,6 +21,9 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // 앱 링크 도메인 (gradle.properties의 appLinkHost)
+        manifestPlaceholders["appLinkHost"] = providers.gradleProperty("appLinkHost").get()
     }
 
     // 빌드 변형: dev(Mock) / staging(테스트 서버) / prod(실서버)
