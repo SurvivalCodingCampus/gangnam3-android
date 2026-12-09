@@ -1,7 +1,7 @@
 package com.suwonsmartapp.recipeapp.recipe.domain.repositories
 
-import com.suwonsmartapp.recipeapp.core.network.NetworkError
-import com.suwonsmartapp.recipeapp.core.network.Result
+import com.suwonsmartapp.recipeapp.core.domain.DataError
+import com.suwonsmartapp.recipeapp.core.domain.Result
 import com.suwonsmartapp.recipeapp.recipe.domain.entities.Recipe
 
 interface RecipeRepository {
@@ -11,5 +11,5 @@ interface RecipeRepository {
         rate: Int? = null,
         category: String? = null,
         sort: String? = null,
-    ): Result<List<Recipe>, NetworkError>
+    ): Result<List<Recipe>, DataError.Network>
 }

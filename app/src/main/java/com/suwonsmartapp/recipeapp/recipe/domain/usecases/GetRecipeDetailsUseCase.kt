@@ -1,7 +1,7 @@
 package com.suwonsmartapp.recipeapp.recipe.domain.usecases
 
-import com.suwonsmartapp.recipeapp.core.network.NetworkError
-import com.suwonsmartapp.recipeapp.core.network.Result
+import com.suwonsmartapp.recipeapp.core.domain.DataError
+import com.suwonsmartapp.recipeapp.core.domain.Result
 import com.suwonsmartapp.recipeapp.recipe.domain.entities.RecipeDetails
 import com.suwonsmartapp.recipeapp.recipe.domain.repositories.ProcedureRepository
 import kotlinx.coroutines.async
@@ -13,22 +13,19 @@ class GetRecipeDetailsUseCase(
     private val getRecipeUseCase: GetRecipeUseCase,
     private val procedureRepository: ProcedureRepository,
 ) {
-    suspend operator fun invoke(recipeId: Long): Result<RecipeDetails, NetworkError> = coroutineScope {
+    suspend fun execute(recipeId: Long): Result<RecipeDetails, DataError.Network> = coroutineScope {
         // 두 요청은 서로 독립적이라 동시에 보내고, 모두 끝날 때까지 기다림
-        val recipeDeferred = async { getRecipeUseCase(recipeId) }
+        val recipeDeferred = async { getRecipeUseCase.execute(recipeId) }
         val proceduresDeferred = async { procedureRepository.getProcedures(recipeId) }
 
-        val recipeResult = recipeDeferred.await()
-        val proceduresResult = proceduresDeferred.await()
-
-        val recipe = when (recipeResult) {
-            is Result.Success -> recipeResult.value
-            is Result.Error -> return@coroutineScope recipeResult
+        val recipe = when (val result = recipeDeferred.await()) {
+            is Result.Success -> result.data
+            is Result.Error -> return@coroutineScope result
         }
 
-        val procedures = when (proceduresResult) {
-            is Result.Success -> proceduresResult.value
-            is Result.Error -> return@coroutineScope proceduresResult
+        val procedures = when (val result = proceduresDeferred.await()) {
+            is Result.Success -> result.data
+            is Result.Error -> return@coroutineScope result
         }
 
         Result.Success(

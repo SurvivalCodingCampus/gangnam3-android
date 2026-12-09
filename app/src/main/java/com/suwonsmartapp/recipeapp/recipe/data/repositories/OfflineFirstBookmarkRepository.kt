@@ -1,6 +1,6 @@
 package com.suwonsmartapp.recipeapp.recipe.data.repositories
 
-import com.suwonsmartapp.recipeapp.core.network.Result
+import com.suwonsmartapp.recipeapp.core.domain.Result
 import com.suwonsmartapp.recipeapp.core.network.safeCall
 import com.suwonsmartapp.recipeapp.core.sync.SyncRequester
 import com.suwonsmartapp.recipeapp.recipe.data.datasources.BookmarkDataSource
@@ -61,7 +61,7 @@ class OfflineFirstBookmarkRepository(
             transform = { body -> body.recipes },
         )
         val remoteRecipes = when (remoteResult) {
-            is Result.Success -> remoteResult.value
+            is Result.Success -> remoteResult.data
             is Result.Error -> return false
         }
 
