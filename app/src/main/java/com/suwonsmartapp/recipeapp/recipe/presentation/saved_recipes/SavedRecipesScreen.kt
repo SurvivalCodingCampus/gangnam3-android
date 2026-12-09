@@ -51,6 +51,9 @@ fun SavedRecipesScreenRoot(
     viewModel: SavedRecipesScreenViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    // 스크롤 위치는 UI 상태 -> ViewModel로 보내지 않고 Root에서 만들어 Screen에 넘김
+    val listState = rememberLazyListState()
 
     // 화면 이동 이벤트는 Root에서 처리
     LaunchedEffect(viewModel.event) {
@@ -61,23 +64,6 @@ fun SavedRecipesScreenRoot(
         }
     }
 
-    SavedRecipesScreen(
-        state = state,
-        onAction = viewModel::onAction,
-    )
-}
-
-// 화면만 그리는 Screen (상태 없음)
-@Composable
-fun SavedRecipesScreen(
-    state: SavedRecipesUiState,
-    onAction: (SavedRecipesAction) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val snackbarHostState = remember { SnackbarHostState() }
-    // 스크롤 위치는 UI 상태 -> ViewModel로 보내지 않고 Screen 안에서만 다룸
-    val listState = rememberLazyListState()
-
     // 맨 아래 도착 여부가 false -> true로 바뀔 때만 1회 스낵바
     // (다시 올렸다가 내려오면 또 1회)
     LaunchedEffect(listState) {
@@ -87,6 +73,23 @@ fun SavedRecipesScreen(
             .collect { snackbarHostState.showSnackbar("마지막 레시피입니다") }
     }
 
+    SavedRecipesScreen(
+        state = state,
+        onAction = viewModel::onAction,
+        listState = listState,
+        snackbarHostState = snackbarHostState,
+    )
+}
+
+// 화면만 그리는 Screen (상태 없음)
+@Composable
+fun SavedRecipesScreen(
+    state: SavedRecipesUiState,
+    onAction: (SavedRecipesAction) -> Unit,
+    modifier: Modifier = Modifier,
+    listState: LazyListState = rememberLazyListState(),
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+) {
     Scaffold(
         modifier = modifier,
         snackbarHost = { AppSnackbarHost(hostState = snackbarHostState) },
