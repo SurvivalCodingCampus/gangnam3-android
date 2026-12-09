@@ -4,8 +4,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -25,8 +27,50 @@ import com.suwonsmartapp.recipeapp.recipe.presentation.search_recipes.SearchReci
 @Composable
 fun NavigationRoot(
     modifier: Modifier = Modifier,
+    deepLinkUri: String? = null,
+    onDeepLinkHandled: () -> Unit = {},
 ) {
     val topLevelBackStack = rememberNavBackStack(Route.Splash)
+    // 하단 탭 전용 내부 백스택 (딥링크로 탭을 바꿀 수 있게 여기로 끌어올림)
+    val backStack = rememberNavBackStack(Route.Home)
+
+    // 딥링크
+    // myapp://recipes/saved -> 저장 레시피 탭
+    // myapp://recipes/detail/{recipe_id} -> 저장 레시피 탭 위에 상세
+    LaunchedEffect(deepLinkUri) {
+        if (deepLinkUri != null) {
+            val uri = deepLinkUri.toUri()
+            if (uri.scheme == "myapp" && uri.host == "recipes") {
+                val segments = uri.pathSegments
+
+                when {
+                    segments == listOf("saved") -> {
+                        topLevelBackStack.clear()
+                        backStack.clear()
+
+                        topLevelBackStack.add(Route.Main)
+                        backStack.add(Route.SavedRecipes)
+                    }
+
+                    segments.size == 2 && segments[0] == "detail" -> {
+                        val recipeId = segments[1].toLongOrNull()
+
+                        if (recipeId != null) {
+                            topLevelBackStack.clear()
+                            backStack.clear()
+
+                            topLevelBackStack.add(Route.Main)
+                            backStack.add(Route.SavedRecipes)
+                            topLevelBackStack.add(Route.RecipeDetail(recipeId))
+                        }
+                    }
+                }
+            }
+
+            // 같은 링크를 다시 열어도 LaunchedEffect가 돌도록 처리 후 비움
+            onDeepLinkHandled()
+        }
+    }
 
     NavDisplay(
         modifier = modifier,
@@ -59,9 +103,6 @@ fun NavigationRoot(
                 )
             }
             entry<Route.Main> {
-                // 하단 탭 전용 내부 백스택
-                val backStack = rememberNavBackStack(Route.Home)
-
                 MainScreen(
                     backStack = backStack,
                     body = {
