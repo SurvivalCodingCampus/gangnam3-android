@@ -67,6 +67,8 @@ fun HomeScreenRoot(
         onFilterClick = {},
         onSelectCategory = { category -> viewModel.onSelectCategory(category) },
         onBookmarkClick = { recipe -> viewModel.onBookmarkClick(recipe) },
+        // 불러온 레시피는 전부 북마크된 상태 -> 해제 목록에 없으면 북마크
+        isBookmarked = { recipe -> recipe.id !in state.unbookmarkedIds },
     )
 }
 
@@ -78,6 +80,7 @@ fun HomeScreen(
     onFilterClick: () -> Unit,
     onSelectCategory: (FilterCategory) -> Unit,
     onBookmarkClick: (Recipe) -> Unit,
+    isBookmarked: (Recipe) -> Boolean,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -204,7 +207,7 @@ fun HomeScreen(
 
                 is HomeResult.Success -> DishRow(
                     recipes = result.recipes,
-                    unbookmarkedIds = state.unbookmarkedIds,
+                    isBookmarked = isBookmarked,
                     onBookmarkClick = onBookmarkClick,
                 )
             }
@@ -242,7 +245,7 @@ private fun CategoryTabs(
 @Composable
 private fun DishRow(
     recipes: List<Recipe>,
-    unbookmarkedIds: Set<Long>,
+    isBookmarked: (Recipe) -> Boolean,
     onBookmarkClick: (Recipe) -> Unit,
 ) {
     if (recipes.isEmpty()) {
@@ -271,7 +274,7 @@ private fun DishRow(
         ) { recipe ->
             DishCard(
                 recipe = recipe,
-                isBookmarked = recipe.id !in unbookmarkedIds,
+                isBookmarked = isBookmarked(recipe),
                 onBookmarkClick = { onBookmarkClick(recipe) },
             )
         }
@@ -324,6 +327,7 @@ private fun HomeScreenPreview() {
                 unbookmarkedIds = if (recipe.id in ids) ids - recipe.id else ids + recipe.id,
             )
         },
+        isBookmarked = { recipe -> recipe.id !in state.unbookmarkedIds },
     )
 }
 
@@ -336,6 +340,7 @@ private fun HomeScreenLoadingPreview() {
         onFilterClick = {},
         onSelectCategory = {},
         onBookmarkClick = {},
+        isBookmarked = { true },
     )
 }
 
@@ -348,5 +353,6 @@ private fun HomeScreenErrorPreview() {
         onFilterClick = {},
         onSelectCategory = {},
         onBookmarkClick = {},
+        isBookmarked = { true },
     )
 }

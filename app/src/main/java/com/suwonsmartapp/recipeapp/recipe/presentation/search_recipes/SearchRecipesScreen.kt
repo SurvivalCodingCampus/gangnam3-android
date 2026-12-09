@@ -76,6 +76,8 @@ fun SearchRecipesScreenRoot(
         state = state,
         // 모든 행동은 ViewModel로 (가로채는 곳 없음)
         onAction = viewModel::onAction,
+        // 검색어가 있으면 Search Result, 없으면 Recent Search
+        isSearching = state.query.isNotBlank(),
         snackbarHostState = snackbarHostState,
     )
 
@@ -103,6 +105,7 @@ fun SearchRecipesScreenRoot(
 fun SearchRecipesScreen(
     state: SearchUiState,
     onAction: (SearchRecipesAction) -> Unit,
+    isSearching: Boolean,
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
@@ -116,6 +119,7 @@ fun SearchRecipesScreen(
             modifier = Modifier.padding(innerPadding),
             state = state,
             onAction = onAction,
+            isSearching = isSearching,
         )
     }
 }
@@ -124,11 +128,9 @@ fun SearchRecipesScreen(
 private fun SearchRecipesContent(
     state: SearchUiState,
     onAction: (SearchRecipesAction) -> Unit,
+    isSearching: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    // 검색어가 있으면 Search Result, 없으면 Recent Search
-    val isSearching = state.query.isNotBlank()
-
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -280,6 +282,7 @@ private fun SearchRecipesScreenPreview() {
     SearchRecipesScreen(
         state = SearchUiState(result = SearchResult.Success(previewRecipes)),
         onAction = {},
+        isSearching = false,
     )
 }
 
@@ -298,6 +301,7 @@ private fun SearchRecipesScreenResultPreview() {
         onAction = { action ->
             if (action is SearchRecipesAction.SearchKeywordChanged) query = action.query
         },
+        isSearching = query.isNotBlank(),
     )
 }
 
@@ -313,6 +317,7 @@ private fun SearchRecipesScreenSnackbarPreview() {
     SearchRecipesScreen(
         state = SearchUiState(result = SearchResult.Success(previewRecipes)),
         onAction = {},
+        isSearching = false,
         snackbarHostState = snackbarHostState,
     )
 }
@@ -323,6 +328,7 @@ private fun SearchRecipesScreenLoadingPreview() {
     SearchRecipesScreen(
         state = SearchUiState(result = SearchResult.Loading),
         onAction = {},
+        isSearching = false,
     )
 }
 
@@ -332,5 +338,6 @@ private fun SearchRecipesScreenErrorPreview() {
     SearchRecipesScreen(
         state = SearchUiState(result = SearchResult.Error("서버 문제")),
         onAction = {},
+        isSearching = false,
     )
 }

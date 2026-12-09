@@ -29,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -75,10 +76,19 @@ fun RecipeDetailScreenRoot(
         = koinViewModel { parametersOf(recipeId) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    // 선택된 탭은 UI 상태 -> ViewModel로 보내지 않고 Root에서 보관 (회전해도 유지)
+    var selectedTab by rememberSaveable { mutableStateOf(RecipeDetailTab.Ingredient) }
+    // 13000 -> "13k" 같은 표시용 변환도 Root에서
+    val reviewCountText = (state as? RecipeDetailState.Success)
+        ?.let { formatReviewCount(it.details.recipe.reviewCount) }
+        .orEmpty()
 
     RecipeDetailScreen(
         state = state,
         onBackClick = onBackClick,
+        selectedTab = selectedTab,
+        onTabChange = { selectedTab = it },
+        reviewCountText = reviewCountText,
     )
 }
 
@@ -87,9 +97,10 @@ fun RecipeDetailScreenRoot(
 fun RecipeDetailScreen(
     state: RecipeDetailState,
     onBackClick: () -> Unit,
+    selectedTab: RecipeDetailTab,
+    onTabChange: (RecipeDetailTab) -> Unit,
+    reviewCountText: String,
     modifier: Modifier = Modifier,
-    // 처음 열릴 탭 (프리뷰에서 Procedure 탭을 보려고 받음)
-    initialTab: RecipeDetailTab = RecipeDetailTab.Ingredient,
 ) {
     Column(
         modifier = modifier
@@ -141,7 +152,12 @@ fun RecipeDetailScreen(
                 )
             }
 
-            is RecipeDetailState.Success -> RecipeDetailContent(details = state.details, initialTab = initialTab)
+            is RecipeDetailState.Success -> RecipeDetailContent(
+                details = state.details,
+                selectedTab = selectedTab,
+                onTabChange = onTabChange,
+                reviewCountText = reviewCountText,
+            )
         }
     }
 }
@@ -149,10 +165,11 @@ fun RecipeDetailScreen(
 @Composable
 private fun RecipeDetailContent(
     details: RecipeDetails,
-    initialTab: RecipeDetailTab,
+    selectedTab: RecipeDetailTab,
+    onTabChange: (RecipeDetailTab) -> Unit,
+    reviewCountText: String,
 ) {
     val recipe = details.recipe
-    var selectedTab by rememberSaveable { mutableStateOf(initialTab) }
 
     Column {
         // 썸네일: 좌측하단은 비우고, 우측하단에 시간/북마크
@@ -186,7 +203,7 @@ private fun RecipeDetailContent(
             )
             Spacer(modifier = Modifier.weight(1f))
             Text(
-                text = "(${formatReviewCount(recipe.reviewCount)} Reviews)",
+                text = "($reviewCountText Reviews)",
                 color = AppColors.gray3,
                 style = AppTextStyles.smallTextRegular,
             )
@@ -206,7 +223,7 @@ private fun RecipeDetailContent(
             modifier = Modifier.padding(vertical = 12.dp),
             items = RecipeDetailTab.entries,
             selectedItem = selectedTab,
-            onValueChange = { selectedTab = it },
+            onValueChange = onTabChange,
             itemLabel = { it.label },
             horizontalArrangement = Arrangement.spacedBy(15.dp),
             showBorder = false,
@@ -387,6 +404,9 @@ private fun RecipeDetailScreenLoadingPreview() {
     RecipeDetailScreen(
         state = RecipeDetailState.Loading,
         onBackClick = {},
+        selectedTab = RecipeDetailTab.Ingredient,
+        onTabChange = {},
+        reviewCountText = "",
     )
 }
 
@@ -396,6 +416,9 @@ private fun RecipeDetailScreenErrorPreview() {
     RecipeDetailScreen(
         state = RecipeDetailState.Error("서버 문제"),
         onBackClick = {},
+        selectedTab = RecipeDetailTab.Ingredient,
+        onTabChange = {},
+        reviewCountText = "",
     )
 }
 
@@ -440,9 +463,14 @@ private fun previewRecipeDetails(): RecipeDetails {
 @Preview(showBackground = true, name = "Success - Ingredient")
 @Composable
 private fun RecipeDetailScreenSuccessPreview() {
+    var selectedTab by remember { mutableStateOf(RecipeDetailTab.Ingredient) }
+
     RecipeDetailScreen(
         state = RecipeDetailState.Success(previewRecipeDetails()),
         onBackClick = {},
+        selectedTab = selectedTab,
+        onTabChange = { selectedTab = it },
+        reviewCountText = "13k",
     )
 }
 
@@ -452,6 +480,8 @@ private fun RecipeDetailScreenProcedurePreview() {
     RecipeDetailScreen(
         state = RecipeDetailState.Success(previewRecipeDetails()),
         onBackClick = {},
-        initialTab = RecipeDetailTab.Procedure,
+        selectedTab = RecipeDetailTab.Procedure,
+        onTabChange = {},
+        reviewCountText = "13k",
     )
 }

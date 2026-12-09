@@ -28,6 +28,7 @@ class SearchRecipesScreenSnackbarTest {
             SearchRecipesScreen(
                 state = SearchUiState(result = SearchResult.Success(emptyList())),
                 onAction = {},
+                isSearching = false,
                 snackbarHostState = snackbarHostState,
             )
         }
