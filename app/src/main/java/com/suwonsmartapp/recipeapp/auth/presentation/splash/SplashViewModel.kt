@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class SplashScreenViewModel(
+class SplashViewModel(
     private val connectivityObserver: ConnectivityObserver,
 ) : ViewModel() {
     // 버튼 활성화처럼 "계속 보여야 하는 것"은 State
@@ -21,8 +21,8 @@ class SplashScreenViewModel(
     // 스낵바처럼 "한 번만 일어나는 것"은 Event
     // replay 0 -> 회전해서 다시 구독해도 지난 이벤트는 안 옴
     // 단, 구독자가 없을 때 보낸 값은 버려짐 (화면이 구독하기 전 진입 직후 이벤트는 사라질 수 있음)
-    private val _event = MutableSharedFlow<SplashEvent>()
-    val event = _event.asSharedFlow()
+    private val _events = MutableSharedFlow<SplashEvent>()
+    val events = _events.asSharedFlow()
 
     init {
         observeNetwork()
@@ -39,9 +39,9 @@ class SplashScreenViewModel(
 
                 when {
                     // 진입 시 끊겨 있거나, 보다가 끊김
-                    !isConnected -> _event.emit(SplashEvent.ShowNetworkDisconnectedMessage)
+                    !isConnected -> _events.emit(SplashEvent.ShowNetworkDisconnectedMessage)
                     // 끊겨 있다가 다시 연결됨 (처음부터 연결돼 있으면 알림 없음)
-                    wasConnected == false -> _event.emit(SplashEvent.ShowNetworkConnectedMessage)
+                    wasConnected == false -> _events.emit(SplashEvent.ShowNetworkConnectedMessage)
                 }
                 wasConnected = isConnected
             }
@@ -52,9 +52,9 @@ class SplashScreenViewModel(
     fun onAction(action: SplashAction) {
         when (action) {
             // 화면 이동도 이벤트로 보냄 -> 회전해도 다시 이동하지 않음
-            SplashAction.StartClick -> {
+            SplashAction.OnStartClick -> {
                 viewModelScope.launch {
-                    _event.emit(SplashEvent.StartButtonClick)
+                    _events.emit(SplashEvent.NavigateToSignIn)
                 }
             }
         }

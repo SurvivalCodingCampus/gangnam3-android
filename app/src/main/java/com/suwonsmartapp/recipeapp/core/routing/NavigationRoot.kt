@@ -13,16 +13,23 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import com.suwonsmartapp.recipeapp.auth.presentation.sign_in.SignInScreenRoot
-import com.suwonsmartapp.recipeapp.auth.presentation.sign_up.SignUpScreenRoot
-import com.suwonsmartapp.recipeapp.auth.presentation.splash.SplashScreenRoot
+import com.suwonsmartapp.recipeapp.auth.presentation.navigation.SignInKey
+import com.suwonsmartapp.recipeapp.auth.presentation.navigation.SignUpKey
+import com.suwonsmartapp.recipeapp.auth.presentation.navigation.SplashKey
+import com.suwonsmartapp.recipeapp.auth.presentation.sign_in.SignInRoot
+import com.suwonsmartapp.recipeapp.auth.presentation.sign_up.SignUpRoot
+import com.suwonsmartapp.recipeapp.auth.presentation.splash.SplashRoot
 import com.suwonsmartapp.recipeapp.core.extension.clearAndNavigate
 import com.suwonsmartapp.recipeapp.core.extension.replace
 import com.suwonsmartapp.recipeapp.core.presentation.main.MainScreen
-import com.suwonsmartapp.recipeapp.recipe.presentation.home.HomeScreenRoot
-import com.suwonsmartapp.recipeapp.recipe.presentation.recipe_detail.RecipeDetailScreenRoot
-import com.suwonsmartapp.recipeapp.recipe.presentation.saved_recipes.SavedRecipesScreenRoot
-import com.suwonsmartapp.recipeapp.recipe.presentation.search_recipes.SearchRecipesScreenRoot
+import com.suwonsmartapp.recipeapp.recipe.presentation.home.HomeRoot
+import com.suwonsmartapp.recipeapp.recipe.presentation.navigation.HomeKey
+import com.suwonsmartapp.recipeapp.recipe.presentation.navigation.RecipeDetailKey
+import com.suwonsmartapp.recipeapp.recipe.presentation.navigation.SavedRecipesKey
+import com.suwonsmartapp.recipeapp.recipe.presentation.navigation.SearchRecipesKey
+import com.suwonsmartapp.recipeapp.recipe.presentation.recipe_detail.RecipeDetailRoot
+import com.suwonsmartapp.recipeapp.recipe.presentation.saved_recipes.SavedRecipesRoot
+import com.suwonsmartapp.recipeapp.recipe.presentation.search_recipes.SearchRecipesRoot
 
 @Composable
 fun NavigationRoot(
@@ -30,9 +37,9 @@ fun NavigationRoot(
     deepLinkUri: String? = null,
     onDeepLinkHandled: () -> Unit = {},
 ) {
-    val topLevelBackStack = rememberNavBackStack(Route.Splash)
+    val topLevelBackStack = rememberNavBackStack(SplashKey)
     // 하단 탭 전용 내부 백스택 (딥링크로 탭을 바꿀 수 있게 여기로 끌어올림)
-    val backStack = rememberNavBackStack(Route.Home)
+    val backStack = rememberNavBackStack(HomeKey)
 
     // 딥링크 / 앱 링크 (형식은 DeepLink.kt 참고)
     // 저장 레시피 -> 저장 레시피 탭, 상세 -> 저장 레시피 탭 위에 상세
@@ -43,17 +50,17 @@ fun NavigationRoot(
                     topLevelBackStack.clear()
                     backStack.clear()
 
-                    topLevelBackStack.add(Route.Main)
-                    backStack.add(Route.SavedRecipes)
+                    topLevelBackStack.add(MainKey)
+                    backStack.add(SavedRecipesKey)
                 }
 
                 is DeepLink.RecipeDetail -> {
                     topLevelBackStack.clear()
                     backStack.clear()
 
-                    topLevelBackStack.add(Route.Main)
-                    backStack.add(Route.SavedRecipes)
-                    topLevelBackStack.add(Route.RecipeDetail(deepLink.recipeId))
+                    topLevelBackStack.add(MainKey)
+                    backStack.add(SavedRecipesKey)
+                    topLevelBackStack.add(RecipeDetailKey(deepLink.recipeId))
                 }
 
                 null -> Unit
@@ -77,24 +84,24 @@ fun NavigationRoot(
             }
         },
         entryProvider = entryProvider {
-            entry<Route.Splash> {
-                SplashScreenRoot(
-                    onStartClick = { topLevelBackStack.replace(Route.SignIn) },
+            entry<SplashKey> {
+                SplashRoot(
+                    onNavigateToSignIn = { topLevelBackStack.replace(SignInKey) },
                 )
             }
-            entry<Route.SignIn> {
-                SignInScreenRoot(
-                    onSignInSuccess = { topLevelBackStack.clearAndNavigate(Route.Main) },
-                    onSignUpClick = { topLevelBackStack.replace(Route.SignUp) },
+            entry<SignInKey> {
+                SignInRoot(
+                    onNavigateToMain = { topLevelBackStack.clearAndNavigate(MainKey) },
+                    onNavigateToSignUp = { topLevelBackStack.replace(SignUpKey) },
                 )
             }
-            entry<Route.SignUp> {
-                SignUpScreenRoot(
-                    onSignUpClick = { topLevelBackStack.replace(Route.Main) },
-                    onSignInClick = { topLevelBackStack.replace(Route.SignIn) },
+            entry<SignUpKey> {
+                SignUpRoot(
+                    onNavigateToMain = { topLevelBackStack.clearAndNavigate(MainKey) },
+                    onNavigateToSignIn = { topLevelBackStack.replace(SignInKey) },
                 )
             }
-            entry<Route.Main> {
+            entry<MainKey> {
                 MainScreen(
                     backStack = backStack,
                     body = {
@@ -110,41 +117,41 @@ fun NavigationRoot(
                                 }
                             },
                             entryProvider = entryProvider {
-                                entry<Route.Home> {
-                                    HomeScreenRoot(
-                                        onSearchClick = {
+                                entry<HomeKey> {
+                                    HomeRoot(
+                                        onNavigateToSearch = {
                                             // 검색은 탭 밖(바깥 스택)에 push, 연타 방지
-                                            if (topLevelBackStack.lastOrNull() !is Route.SearchRecipes) {
-                                                topLevelBackStack.add(Route.SearchRecipes)
+                                            if (topLevelBackStack.lastOrNull() !is SearchRecipesKey) {
+                                                topLevelBackStack.add(SearchRecipesKey)
                                             }
                                         },
                                     )
                                 }
-                                entry<Route.SavedRecipes> {
-                                    SavedRecipesScreenRoot(
-                                        onRecipeClick = { recipeId ->
+                                entry<SavedRecipesKey> {
+                                    SavedRecipesRoot(
+                                        onNavigateToRecipeDetail = { recipeId ->
                                             // 상세는 탭 밖(바깥 스택)에 띄움, 연타 방지
-                                            topLevelBackStack.removeIf { it is Route.RecipeDetail }
-                                            topLevelBackStack.add(Route.RecipeDetail(recipeId))
+                                            topLevelBackStack.removeIf { it is RecipeDetailKey }
+                                            topLevelBackStack.add(RecipeDetailKey(recipeId))
                                         },
                                     )
                                 }
-                                entry<Route.Notifications> { PlaceholderScreen("Notifications") }
-                                entry<Route.Profile> { PlaceholderScreen("Profile") }
+                                entry<NotificationsKey> { PlaceholderScreen("Notifications") }
+                                entry<ProfileKey> { PlaceholderScreen("Profile") }
                             },
                         )
                     },
                 )
             }
-            entry<Route.SearchRecipes> {
-                SearchRecipesScreenRoot(
-                    onBackClick = { topLevelBackStack.removeLastOrNull() },
+            entry<SearchRecipesKey> {
+                SearchRecipesRoot(
+                    onNavigateBack = { topLevelBackStack.removeLastOrNull() },
                 )
             }
-            entry<Route.RecipeDetail> { key ->
-                RecipeDetailScreenRoot(
+            entry<RecipeDetailKey> { key ->
+                RecipeDetailRoot(
                     recipeId = key.recipeId,
-                    onBackClick = { topLevelBackStack.removeLastOrNull() },
+                    onNavigateBack = { topLevelBackStack.removeLastOrNull() },
                 )
             }
         },

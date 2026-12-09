@@ -21,7 +21,10 @@ import com.suwonsmartapp.recipeapp.core.presentation.component.navigation.Bottom
 import com.suwonsmartapp.recipeapp.core.presentation.component.navigation.NavTab
 import com.suwonsmartapp.recipeapp.core.presentation.theme.AppColors
 import com.suwonsmartapp.recipeapp.core.presentation.theme.AppTextStyles
-import com.suwonsmartapp.recipeapp.core.routing.Route
+import com.suwonsmartapp.recipeapp.core.routing.NotificationsKey
+import com.suwonsmartapp.recipeapp.core.routing.ProfileKey
+import com.suwonsmartapp.recipeapp.recipe.presentation.navigation.HomeKey
+import com.suwonsmartapp.recipeapp.recipe.presentation.navigation.SavedRecipesKey
 
 // 하단 네비바를 가진 메인 화면
 // body에 내부 백스택(탭 화면)을 그리는 NavDisplay가 들어옴
@@ -50,23 +53,23 @@ fun MainScreen(
         BottomNavBar(
             selectedTab = backStack.lastOrNull().toNavTab(),
             // 탭 이동은 스택에 쌓지 않고 교체
-            onTabClick = { tab -> backStack.replace(tab.toRoute()) },
+            onTabClick = { tab -> backStack.replace(tab.toNavKey()) },
             onAddClick = onAddClick,
         )
     }
 }
 
-private fun NavTab.toRoute(): Route = when (this) {
-    NavTab.HOME -> Route.Home
-    NavTab.SAVED -> Route.SavedRecipes
-    NavTab.NOTIFICATION -> Route.Notifications
-    NavTab.PROFILE -> Route.Profile
+private fun NavTab.toNavKey(): NavKey = when (this) {
+    NavTab.HOME -> HomeKey
+    NavTab.SAVED -> SavedRecipesKey
+    NavTab.NOTIFICATION -> NotificationsKey
+    NavTab.PROFILE -> ProfileKey
 }
 
 private fun NavKey?.toNavTab(): NavTab = when (this) {
-    Route.SavedRecipes -> NavTab.SAVED
-    Route.Notifications -> NavTab.NOTIFICATION
-    Route.Profile -> NavTab.PROFILE
+    SavedRecipesKey -> NavTab.SAVED
+    NotificationsKey -> NavTab.NOTIFICATION
+    ProfileKey -> NavTab.PROFILE
     else -> NavTab.HOME
 }
 
@@ -74,7 +77,7 @@ private fun NavKey?.toNavTab(): NavTab = when (this) {
 @Preview(showBackground = true)
 @Composable
 private fun MainScreenPreview() {
-    val backStack = remember { NavBackStack<NavKey>(Route.Home) }
+    val backStack = remember { NavBackStack<NavKey>(HomeKey) }
 
     MainScreen(
         backStack = backStack,

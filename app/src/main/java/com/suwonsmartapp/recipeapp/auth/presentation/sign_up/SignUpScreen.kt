@@ -22,8 +22,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,52 +36,11 @@ import com.suwonsmartapp.recipeapp.core.presentation.component.input.InputField
 import com.suwonsmartapp.recipeapp.core.presentation.theme.AppColors
 import com.suwonsmartapp.recipeapp.core.presentation.theme.AppTextStyles
 
-// 입력 상태를 가진 Root (ViewModel 붙이기 전까지 rememberSaveable로 보관)
-@Composable
-fun SignUpScreenRoot(
-    onSignUpClick: () -> Unit,
-    onSignInClick: () -> Unit,
-) {
-    var name by rememberSaveable { mutableStateOf("") }
-    var email by rememberSaveable { mutableStateOf("") }
-    var password by rememberSaveable { mutableStateOf("") }
-    var confirmPassword by rememberSaveable { mutableStateOf("") }
-    var isTermsAccepted by rememberSaveable { mutableStateOf(false) }
-
-    SignUpScreen(
-        name = name,
-        email = email,
-        password = password,
-        confirmPassword = confirmPassword,
-        isTermsAccepted = isTermsAccepted,
-        onNameChange = { name = it },
-        onEmailChange = { email = it },
-        onPasswordChange = { password = it },
-        onConfirmPasswordChange = { confirmPassword = it },
-        onTermsClick = { isTermsAccepted = !isTermsAccepted },
-        onSignUpClick = onSignUpClick,
-        onGoogleClick = {},
-        onFacebookClick = {},
-        onSignInClick = onSignInClick,
-    )
-}
-
+// state + onAction만 받는 Screen (Preview 가능)
 @Composable
 fun SignUpScreen(
-    name: String,
-    email: String,
-    password: String,
-    confirmPassword: String,
-    isTermsAccepted: Boolean,
-    onNameChange: (String) -> Unit,
-    onEmailChange: (String) -> Unit,
-    onPasswordChange: (String) -> Unit,
-    onConfirmPasswordChange: (String) -> Unit,
-    onTermsClick: () -> Unit,
-    onSignUpClick: () -> Unit,
-    onGoogleClick: () -> Unit,
-    onFacebookClick: () -> Unit,
-    onSignInClick: () -> Unit,
+    state: SignUpState,
+    onAction: (SignUpAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -119,28 +78,28 @@ fun SignUpScreen(
             InputField(
                 label = "Name",
                 placeholder = "Enter Name",
-                value = name,
-                onValueChange = onNameChange,
+                value = state.name,
+                onValueChange = { onAction(SignUpAction.OnNameChange(it)) },
             )
             InputField(
                 label = "Email",
                 placeholder = "Enter Email",
-                value = email,
-                onValueChange = onEmailChange,
+                value = state.email,
+                onValueChange = { onAction(SignUpAction.OnEmailChange(it)) },
             )
             InputField(
                 label = "Password",
                 placeholder = "Enter Password",
-                value = password,
+                value = state.password,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                onValueChange = onPasswordChange,
+                onValueChange = { onAction(SignUpAction.OnPasswordChange(it)) },
             )
             InputField(
                 label = "Confirm Password",
                 placeholder = "Retype Password",
-                value = confirmPassword,
+                value = state.confirmPassword,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                onValueChange = onConfirmPasswordChange,
+                onValueChange = { onAction(SignUpAction.OnConfirmPasswordChange(it)) },
             )
         }
 
@@ -152,10 +111,10 @@ fun SignUpScreen(
                     start = 10.dp,
                     bottom = 26.dp,
                 )
-                .clickable(onClick = onTermsClick),
+                .clickable { onAction(SignUpAction.OnTermsClick) },
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TermsCheckBox(isChecked = isTermsAccepted)
+            TermsCheckBox(isChecked = state.isTermsAccepted)
             Text(
                 modifier = Modifier.padding(start = 5.dp),
                 text = "Accept terms & Condition",
@@ -167,14 +126,14 @@ fun SignUpScreen(
         // 회원가입 버튼
         AppButton(
             text = "Sign Up",
-            onClick = onSignUpClick,
+            onClick = { onAction(SignUpAction.OnSignUpClick) },
         )
 
         // Or Sign in With + 소셜 버튼
         SocialSignInSection(
             modifier = Modifier.padding(top = 14.dp),
-            onGoogleClick = onGoogleClick,
-            onFacebookClick = onFacebookClick,
+            onGoogleClick = { onAction(SignUpAction.OnGoogleClick) },
+            onFacebookClick = { onAction(SignUpAction.OnFacebookClick) },
         )
 
         // 로그인으로 이동
@@ -190,7 +149,7 @@ fun SignUpScreen(
                 style = AppTextStyles.smallerTextBold,
             )
             Text(
-                modifier = Modifier.clickable(onClick = onSignInClick),
+                modifier = Modifier.clickable { onAction(SignUpAction.OnSignInClick) },
                 text = "Sign In",
                 color = AppColors.secondary100,
                 style = AppTextStyles.smallerTextBold,
@@ -226,30 +185,23 @@ private fun TermsCheckBox(isChecked: Boolean) {
     }
 }
 
+// 인터랙티브 모드에서 입력해볼 수 있게 remember로 상태를 들고 있음
 @Preview(showBackground = true)
 @Composable
 private fun SignUpScreenPreview() {
-    var name by rememberSaveable { mutableStateOf("") }
-    var email by rememberSaveable { mutableStateOf("") }
-    var password by rememberSaveable { mutableStateOf("") }
-    var confirmPassword by rememberSaveable { mutableStateOf("") }
-    var isTermsAccepted by rememberSaveable { mutableStateOf(false) }
+    var state by remember { mutableStateOf(SignUpState()) }
 
     SignUpScreen(
-        name = name,
-        email = email,
-        password = password,
-        confirmPassword = confirmPassword,
-        isTermsAccepted = isTermsAccepted,
-        onNameChange = { name = it },
-        onEmailChange = { email = it },
-        onPasswordChange = { password = it },
-        onConfirmPasswordChange = { confirmPassword = it },
-        onTermsClick = { isTermsAccepted = !isTermsAccepted },
-        onSignUpClick = {},
-        onGoogleClick = {},
-        onFacebookClick = {},
-        onSignInClick = {},
+        state = state,
+        onAction = { action ->
+            state = when (action) {
+                is SignUpAction.OnNameChange -> state.copy(name = action.name)
+                is SignUpAction.OnEmailChange -> state.copy(email = action.email)
+                is SignUpAction.OnPasswordChange -> state.copy(password = action.password)
+                is SignUpAction.OnConfirmPasswordChange -> state.copy(confirmPassword = action.confirmPassword)
+                SignUpAction.OnTermsClick -> state.copy(isTermsAccepted = !state.isTermsAccepted)
+                else -> state
+            }
+        },
     )
 }
-

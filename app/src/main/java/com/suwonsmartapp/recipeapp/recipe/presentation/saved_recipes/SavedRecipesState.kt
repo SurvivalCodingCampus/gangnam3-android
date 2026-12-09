@@ -1,9 +1,10 @@
 package com.suwonsmartapp.recipeapp.recipe.presentation.saved_recipes
 
+import com.suwonsmartapp.recipeapp.core.presentation.util.UiText
 import com.suwonsmartapp.recipeapp.recipe.domain.entities.Recipe
 
 // 화면 전체 상태
-data class SavedRecipesUiState(
+data class SavedRecipesState(
     // 화면에 들어오자마자 불러오므로 처음엔 Loading
     val result: SavedRecipesResult = SavedRecipesResult.Loading,
 )
@@ -14,5 +15,5 @@ sealed interface SavedRecipesResult {
 
     data class Success(val recipes: List<Recipe>) : SavedRecipesResult
 
-    data class Error(val message: String) : SavedRecipesResult
+    data class Error(val message: UiText) : SavedRecipesResult
 }

@@ -1,12 +1,10 @@
 package com.suwonsmartapp.recipeapp.recipe.presentation.search_recipes
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.suwonsmartapp.recipeapp.core.network.NetworkError
-import com.suwonsmartapp.recipeapp.core.network.Result
-import com.suwonsmartapp.recipeapp.core.network.toMessage
+import com.suwonsmartapp.recipeapp.core.domain.DataError
+import com.suwonsmartapp.recipeapp.core.domain.Result
+import com.suwonsmartapp.recipeapp.core.presentation.util.toUiText
 import com.suwonsmartapp.recipeapp.recipe.domain.entities.Recipe
 import com.suwonsmartapp.recipeapp.recipe.domain.repositories.RecipeRepository
 import com.suwonsmartapp.recipeapp.recipe.presentation.model.FilterCategory
@@ -25,14 +23,15 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class SearchRecipesScreenViewModel(
+// 단순 1:1 호출이라 UseCase 없이 Repository를 바로 씀
+class SearchRecipesViewModel(
     private val recipeRepository: RecipeRepository,
 ) : ViewModel() {
-    private val _state = MutableStateFlow(SearchUiState())
-    val state: StateFlow<SearchUiState> = _state.asStateFlow()
+    private val _state = MutableStateFlow(SearchRecipesState())
+    val state: StateFlow<SearchRecipesState> = _state.asStateFlow()
 
-    private val _event = MutableSharedFlow<SearchRecipesEvent>()
-    val event = _event.asSharedFlow()
+    private val _events = MutableSharedFlow<SearchRecipesEvent>()
+    val events = _events.asSharedFlow()
 
     init {
         observeSearch()
@@ -74,14 +73,13 @@ class SearchRecipesScreenViewModel(
         }
     }
 
-    // 화면의 모든 이벤트는 여기 한 곳으로 들어옴
     fun onAction(action: SearchRecipesAction) {
         when (action) {
-            is SearchRecipesAction.SearchKeywordChanged -> {
+            is SearchRecipesAction.OnQueryChange -> {
                 _state.update { it.copy(query = action.query) }
             }
 
-            is SearchRecipesAction.FilterApplied -> {
+            is SearchRecipesAction.OnFilterApply -> {
                 val filter = FilterSearchState(
                     time = action.time,
                     rate = action.minRate,
@@ -90,35 +88,35 @@ class SearchRecipesScreenViewModel(
                 _state.update { it.copy(filter = filter, isFilterSheetVisible = false) }
                 // 필터 적용 이벤트 발송 (한 번만 소비되는 일회성 이벤트)
                 viewModelScope.launch {
-                    _event.emit(SearchRecipesEvent.ShowFilterAppliedMessage)
+                    _events.emit(SearchRecipesEvent.ShowFilterAppliedMessage)
                 }
             }
 
-            SearchRecipesAction.FilterClick -> {
+            SearchRecipesAction.OnFilterClick -> {
                 _state.update { it.copy(isFilterSheetVisible = true) }
             }
 
-            SearchRecipesAction.FilterDismissed -> {
+            SearchRecipesAction.OnFilterDismiss -> {
                 _state.update { it.copy(isFilterSheetVisible = false) }
                 // 필터 취소 이벤트 발송
                 viewModelScope.launch {
-                    _event.emit(SearchRecipesEvent.ShowFilterCanceledMessage)
+                    _events.emit(SearchRecipesEvent.ShowFilterCanceledMessage)
                 }
             }
 
             // 화면 이동도 이벤트로 보냄 -> 회전해도 다시 이동하지 않음
-            SearchRecipesAction.BackClick -> {
+            SearchRecipesAction.OnBackClick -> {
                 viewModelScope.launch {
-                    _event.emit(SearchRecipesEvent.BackButtonClick)
+                    _events.emit(SearchRecipesEvent.NavigateBack)
                 }
             }
         }
     }
 
-    private fun updateRecipes(result: Result<List<Recipe>, NetworkError>) {
+    private fun updateRecipes(result: Result<List<Recipe>, DataError.Network>) {
         val searchResult = when (result) {
-            is Result.Success -> SearchResult.Success(result.value)
-            is Result.Error -> SearchResult.Error(result.error.toMessage())
+            is Result.Success -> SearchResult.Success(result.data)
+            is Result.Error -> SearchResult.Error(result.error.toUiText())
         }
 
         _state.update { it.copy(result = searchResult) }

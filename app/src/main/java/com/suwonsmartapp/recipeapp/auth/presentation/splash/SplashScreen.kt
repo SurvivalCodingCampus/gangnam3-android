@@ -23,7 +23,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,46 +32,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.suwonsmartapp.recipeapp.R
 import com.suwonsmartapp.recipeapp.core.presentation.component.snackbar.AppSnackbarHost
 import com.suwonsmartapp.recipeapp.core.presentation.theme.AppColors
 import com.suwonsmartapp.recipeapp.core.presentation.theme.AppTextStyles
-import org.koin.androidx.compose.koinViewModel
 
-// ViewModel과 연결하는 Root (상태를 가진 쪽)
-@Composable
-fun SplashScreenRoot(
-    onStartClick: () -> Unit,
-    viewModel: SplashScreenViewModel = koinViewModel(),
-) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
-    val snackbarHostState = remember { SnackbarHostState() }
-
-    // LaunchedEffect 안에서는 stringResource를 못 쓰니 미리 꺼내둠
-    val disconnectedMessage = stringResource(R.string.network_disconnected_message)
-    val connectedMessage = stringResource(R.string.network_connected_message)
-
-    // 일회성 이벤트 수집 -> 스낵바와 화면 이동은 화면(Root)에서만 처리
-    LaunchedEffect(viewModel.event) {
-        viewModel.event.collect { event ->
-            when (event) {
-                SplashEvent.ShowNetworkDisconnectedMessage -> snackbarHostState.showSnackbar(disconnectedMessage)
-                SplashEvent.ShowNetworkConnectedMessage -> snackbarHostState.showSnackbar(connectedMessage)
-                SplashEvent.StartButtonClick -> onStartClick()
-            }
-        }
-    }
-
-    SplashScreen(
-        state = state,
-        // 모든 행동은 ViewModel로 (가로채는 곳 없음)
-        onAction = viewModel::onAction,
-        snackbarHostState = snackbarHostState,
-    )
-}
-
-// 화면만 그리는 Screen (상태 없음)
+// state + onAction만 받는 Screen (Preview 가능)
 @Composable
 fun SplashScreen(
     state: SplashState,
@@ -134,7 +99,7 @@ fun SplashScreen(
                         color = if (state.isNetworkConnected) AppColors.primary100 else AppColors.gray3,
                         shape = RoundedCornerShape(size = 10.dp),
                     )
-                    .clickable(enabled = state.isNetworkConnected) { onAction(SplashAction.StartClick) }
+                    .clickable(enabled = state.isNetworkConnected) { onAction(SplashAction.OnStartClick) }
                     .padding(vertical = 15.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center,
@@ -166,7 +131,7 @@ fun SplashScreen(
 
 @Preview(showBackground = true)
 @Composable
-fun SplashScreenPreview() {
+private fun SplashScreenPreview() {
     SplashScreen(state = SplashState(isNetworkConnected = true), onAction = {})
 }
 
