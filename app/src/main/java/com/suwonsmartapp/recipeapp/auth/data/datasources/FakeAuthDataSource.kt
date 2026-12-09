@@ -13,10 +13,13 @@ class FakeAuthDataSource(
             "accessToken": "fake-access-token"
         }
     """.trimIndent(),
+    // true면 계정 검사 없이 무조건 로그인 성공 (개발 중 빠른 확인용)
+    private val skipValidation: Boolean = false,
 ) : AuthDataSource {
     override suspend fun signIn(request: SignInRequestDto): Response<SignInResponseDto> {
         // 계정이 틀리면 401
-        if (request.email != VALID_EMAIL || request.password != VALID_PASSWORD) {
+        val isValid = request.email == VALID_EMAIL && request.password == VALID_PASSWORD
+        if (!skipValidation && !isValid) {
             return Response(statusCode = StatusCode.Unauthorized, body = null)
         }
 

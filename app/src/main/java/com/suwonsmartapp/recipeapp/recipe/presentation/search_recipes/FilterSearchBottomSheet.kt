@@ -1,5 +1,6 @@
 package com.suwonsmartapp.recipeapp.recipe.presentation.search_recipes
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,6 +17,7 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -55,7 +57,12 @@ fun FilterSearchBottomSheet(
         shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp),
         containerColor = AppColors.white,
         dragHandle = null,
+        // 시트 기본 뒤로가기 처리는 끄고 아래 BackHandler에서 직접 처리
+        properties = ModalBottomSheetProperties(shouldDismissOnBackPress = false),
     ) {
+        // Back 버튼 -> 화면을 나가지 않고 시트만 닫음
+        BackHandler(onBack = onDismissRequest)
+
         FilterSearchContent(
             initialState = initialState,
             onFilterClick = onFilterClick,

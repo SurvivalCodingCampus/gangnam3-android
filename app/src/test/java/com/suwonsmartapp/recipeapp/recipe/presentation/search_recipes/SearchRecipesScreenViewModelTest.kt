@@ -250,6 +250,17 @@ class SearchRecipesScreenViewModelTest {
         assertThat(events).isEmpty()
     }
 
+    @Test
+    fun `뒤로가기를 누르면 뒤로가기 버튼 클릭 이벤트가 발생한다`() = runTest {
+        val viewModel = SearchRecipesScreenViewModel(repository)
+        val events = collectEvents(viewModel)
+
+        viewModel.onAction(SearchRecipesAction.BackClick)
+        advanceUntilIdle()
+
+        assertThat(events).containsExactly(SearchRecipesEvent.BackButtonClick)
+    }
+
     // event는 SharedFlow라 emit 전에 미리 구독해둬야 받을 수 있음
     // backgroundScope: 테스트가 끝나면 자동으로 수집 취소
     private fun TestScope.collectEvents(

@@ -5,8 +5,8 @@ package com.suwonsmartapp.recipeapp.recipe.presentation.home
 import com.suwonsmartapp.recipeapp.core.network.StatusCode
 import com.suwonsmartapp.recipeapp.profile.data.datasources.FakeUserDataSource
 import com.suwonsmartapp.recipeapp.profile.data.repositories.UserRepositoryImpl
-import com.suwonsmartapp.recipeapp.recipe.data.datasources.FakeBookmarkDataSource
-import com.suwonsmartapp.recipeapp.recipe.data.repositories.BookmarkRepositoryImpl
+import com.suwonsmartapp.recipeapp.recipe.data.repositories.FakeBookmarkRepository
+import com.suwonsmartapp.recipeapp.recipe.data.repositories.testRecipes
 import com.suwonsmartapp.recipeapp.recipe.presentation.model.FilterCategory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -23,12 +23,13 @@ import org.junit.jupiter.api.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeScreenViewModelTest {
-    private val bookmarkRepository = BookmarkRepositoryImpl(FakeBookmarkDataSource())
+    // 북마크 1(Indian), 3(Chinese), 5(American)가 저장된 상태로 시작
+    private val bookmarkRepository = FakeBookmarkRepository(testRecipes(1L, 3L, 5L))
     private val userRepository = UserRepositoryImpl(FakeUserDataSource())
 
     @BeforeEach
     fun setUp() {
-        // Repository의 delay(1초)를 advanceUntilIdle()로 넘기려고 StandardTestDispatcher 사용
+        // advanceUntilIdle()로 코루틴 진행을 직접 조절하려고 StandardTestDispatcher 사용
         Dispatchers.setMain(StandardTestDispatcher())
     }
 
@@ -40,7 +41,7 @@ class HomeScreenViewModelTest {
     // ViewModel을 만들고 로딩이 끝날 때까지 시간을 넘김
     // this@HomeScreenViewModelTest.bookmarkRepository HomeScreenViewModelTest의 변수 명시
     private fun TestScope.loadedViewModel(
-        bookmarkRepository: BookmarkRepositoryImpl = this@HomeScreenViewModelTest.bookmarkRepository,
+        bookmarkRepository: FakeBookmarkRepository = this@HomeScreenViewModelTest.bookmarkRepository,
         userRepository: UserRepositoryImpl = this@HomeScreenViewModelTest.userRepository,
     ): HomeScreenViewModel {
         val viewModel = HomeScreenViewModel(bookmarkRepository, userRepository)
@@ -82,17 +83,6 @@ class HomeScreenViewModelTest {
         viewModel.onSelectCategory(FilterCategory.CHINESE)
 
         assertThat(viewModel.state.value.selectedCategory).isEqualTo(FilterCategory.CHINESE)
-    }
-
-    @Test
-    fun `카테고리를 바꾸면 다시 불러오는 동안 Loading 상태다`() = runTest {
-        val viewModel = loadedViewModel()
-
-        viewModel.onSelectCategory(FilterCategory.CHINESE)
-        // delay(1초)가 끝나기 전까지만 진행
-        testScheduler.runCurrent()
-
-        assertThat(viewModel.state.value.result).isEqualTo(HomeResult.Loading)
     }
 
     @Test
@@ -175,13 +165,23 @@ class HomeScreenViewModelTest {
     }
 
     @Test
-    fun `북마크 Repository가 실패하면 Error 상태가 된다`() = runTest {
-        val errorRepository = BookmarkRepositoryImpl(
-            FakeBookmarkDataSource(statusCode = StatusCode.InternalServerError)
-        )
-        val viewModel = loadedViewModel(bookmarkRepository = errorRepository)
+    fun `북마크를 불러오다 에러가 나면 Error 상태가 된다`() = runTest {
+        val viewModel = loadedViewModel(bookmarkRepository = FakeBookmarkRepository(isBroken = true))
 
-        assertThat(viewModel.state.value.result).isEqualTo(HomeResult.Error("서버 문제"))
+        assertThat(viewModel.state.value.result).isEqualTo(HomeResult.Error("북마크를 불러오지 못했어요"))
+    }
+
+    @Test
+    fun `북마크가 추가되면 선택한 카테고리 목록이 자동으로 갱신된다`() = runTest {
+        val viewModel = loadedViewModel()
+        viewModel.onSelectCategory(FilterCategory.CHINESE)
+        advanceUntilIdle()
+
+        // 레시피 2는 Asian이라 Chinese 목록에는 안 나와야 함
+        bookmarkRepository.addBookmark(testRecipes(2L).single())
+        advanceUntilIdle()
+
+        assertThat(viewModel.success().recipes.map { it.id }).containsExactly(3L)
     }
 
     @Test

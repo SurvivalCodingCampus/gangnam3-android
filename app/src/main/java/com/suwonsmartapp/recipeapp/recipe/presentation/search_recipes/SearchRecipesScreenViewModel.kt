@@ -106,8 +106,12 @@ class SearchRecipesScreenViewModel(
                 }
             }
 
-            // 네비게이션은 Root에서 처리
-            SearchRecipesAction.BackClick -> Unit
+            // 화면 이동도 이벤트로 보냄 -> 회전해도 다시 이동하지 않음
+            SearchRecipesAction.BackClick -> {
+                viewModelScope.launch {
+                    _event.emit(SearchRecipesEvent.BackButtonClick)
+                }
+            }
         }
     }
 
