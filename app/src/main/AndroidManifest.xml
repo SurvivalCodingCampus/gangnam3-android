@@ -19,6 +19,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:label="@string/app_name"
             android:theme="@style/Theme.RecipeApp"
             android:windowSoftInputMode="adjustResize">
@@ -27,7 +28,44 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
+            <!-- 딥링크: myapp://recipes/saved, myapp://recipes/detail/{recipe_id} -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="recipes"
+                    android:scheme="myapp" />
+            </intent-filter>
+
+            <!-- 앱 링크: https://{host}/recipes/saved, https://{host}/recipes/{recipe_id} -->
+            <!-- autoVerify: https://{host}/.well-known/assetlinks.json 으로 소유 검증 -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="https" />
+                <data android:host="${appLinkHost}" />
+                <data android:pathPrefix="/recipes/" />
+            </intent-filter>
         </activity>
+
+        <!-- 기본 WorkManager 초기화를 끔 -> RecipeApplication에서 Koin의 workManagerFactory()로 초기화 -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
     </application>
 
 </manifest>

@@ -1,5 +1,8 @@
 package com.suwonsmartapp.recipeapp.recipe.data.mappers
 
+import assertk.assertThat
+import assertk.assertions.isEmpty
+import assertk.assertions.isEqualTo
 import com.suwonsmartapp.recipeapp.recipe.data.models.IngredientDto
 import com.suwonsmartapp.recipeapp.recipe.data.models.RecipeDto
 import com.suwonsmartapp.recipeapp.recipe.data.models.RecipeIngredientDto
@@ -7,7 +10,6 @@ import com.suwonsmartapp.recipeapp.recipe.domain.entities.Ingredient
 import com.suwonsmartapp.recipeapp.recipe.domain.entities.Recipe
 import com.suwonsmartapp.recipeapp.recipe.domain.entities.RecipeIngredient
 import kotlinx.serialization.json.Json
-import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 class RecipeMapperTest {

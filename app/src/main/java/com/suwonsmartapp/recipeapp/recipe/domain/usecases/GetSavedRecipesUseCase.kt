@@ -8,5 +8,5 @@ import kotlinx.coroutines.flow.Flow
 class GetSavedRecipesUseCase(
     private val bookmarkRepository: BookmarkRepository,
 ) {
-    operator fun invoke(): Flow<List<Recipe>> = bookmarkRepository.getBookmarkedRecipes()
+    fun execute(): Flow<List<Recipe>> = bookmarkRepository.getBookmarkedRecipes()
 }

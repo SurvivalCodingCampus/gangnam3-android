@@ -2,11 +2,13 @@
 
 package com.suwonsmartapp.recipeapp.recipe.domain.usecases
 
+import assertk.assertThat
+import assertk.assertions.containsExactly
+import assertk.assertions.isEmpty
 import com.suwonsmartapp.recipeapp.recipe.data.repositories.FakeBookmarkRepository
 import com.suwonsmartapp.recipeapp.recipe.data.repositories.testRecipes
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 class GetSavedRecipesUseCaseTest {
@@ -14,7 +16,7 @@ class GetSavedRecipesUseCaseTest {
     fun `저장된 레시피를 돌려준다`() = runTest {
         val useCase = GetSavedRecipesUseCase(FakeBookmarkRepository(testRecipes(2L, 4L)))
 
-        val recipes = useCase().first()
+        val recipes = useCase.execute().first()
 
         assertThat(recipes.map { it.id }).containsExactly(2L, 4L)
     }
@@ -23,7 +25,7 @@ class GetSavedRecipesUseCaseTest {
     fun `북마크가 없으면 빈 목록이다`() = runTest {
         val useCase = GetSavedRecipesUseCase(FakeBookmarkRepository())
 
-        assertThat(useCase().first()).isEmpty()
+        assertThat(useCase.execute().first()).isEmpty()
     }
 
     @Test
@@ -33,6 +35,6 @@ class GetSavedRecipesUseCaseTest {
 
         repository.addBookmark(testRecipes(1L).single())
 
-        assertThat(useCase().first().map { it.id }).containsExactly(1L)
+        assertThat(useCase.execute().first().map { it.id }).containsExactly(1L)
     }
 }

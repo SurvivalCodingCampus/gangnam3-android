@@ -21,6 +21,9 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // 앱 링크 도메인 (gradle.properties의 appLinkHost)
+        manifestPlaceholders["appLinkHost"] = providers.gradleProperty("appLinkHost").get()
     }
 
     // 빌드 변형: dev(Mock) / staging(테스트 서버) / prod(실서버)
@@ -77,7 +80,8 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)
-    testImplementation(libs.assertj.core)
+    testImplementation(libs.assertk)
+    testImplementation(libs.turbine)
     testRuntimeOnly(libs.junit.platform.launcher)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
@@ -97,6 +101,7 @@ dependencies {
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.android)
     implementation(libs.koin.androidx.compose)
+    implementation(libs.koin.androidx.workmanager)
 
     // Room (북마크 로컬 저장)
     implementation(libs.androidx.room.runtime)

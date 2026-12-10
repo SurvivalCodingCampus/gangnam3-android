@@ -7,8 +7,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,82 +41,24 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.flow.flowOf
-import org.koin.androidx.compose.koinViewModel
 import com.suwonsmartapp.recipeapp.R
 import com.suwonsmartapp.recipeapp.core.presentation.component.input.SearchField
 import com.suwonsmartapp.recipeapp.core.presentation.component.snackbar.AppSnackbarHost
 import com.suwonsmartapp.recipeapp.core.presentation.theme.AppColors
 import com.suwonsmartapp.recipeapp.core.presentation.theme.AppTextStyles
+import com.suwonsmartapp.recipeapp.core.presentation.util.UiText
 import com.suwonsmartapp.recipeapp.recipe.domain.entities.Recipe
 import com.suwonsmartapp.recipeapp.recipe.presentation.component.RecipeThumbnail
 import com.suwonsmartapp.recipeapp.recipe.presentation.component.RecipeThumbnailStyle
 
-// ViewModel과 연결하는 Root (상태를 가진 쪽)
-@Composable
-fun SearchRecipesScreenRoot(
-    onBackClick: () -> Unit,
-    viewModel: SearchRecipesScreenViewModel = koinViewModel(),
-) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
-
-    // 화면 이동 이벤트만 Root에서 처리 (스낵바는 Screen이 처리)
-    LaunchedEffect(viewModel.event) {
-        viewModel.event.collect { event ->
-            if (event == SearchRecipesEvent.BackButtonClick) onBackClick()
-        }
-    }
-
-    SearchRecipesScreen(
-        state = state,
-        // 모든 행동은 ViewModel로 (가로채는 곳 없음)
-        onAction = viewModel::onAction,
-        event = viewModel.event,
-    )
-
-    // 필터 하단 시트는 Screen 밖(Root)에 둠 -> Screen은 화면만 그려서 테스트/프리뷰가 쉬움
-    // 표시 여부는 여전히 state가 결정
-    if (state.isFilterSheetVisible) {
-        FilterSearchBottomSheet(
-            initialState = state.filter,
-            onFilterClick = { filter ->
-                viewModel.onAction(
-                    SearchRecipesAction.FilterApplied(
-                        time = filter.time,
-                        minRate = filter.rate,
-                        category = filter.category,
-                    ),
-                )
-            },
-            onDismissRequest = { viewModel.onAction(SearchRecipesAction.FilterDismissed) },
-        )
-    }
-}
-
-// 화면만 그리는 Screen (상태 없음)
+// state + onAction만 받는 Screen (Preview 가능)
 @Composable
 fun SearchRecipesScreen(
-    state: SearchUiState,
+    state: SearchRecipesState,
     onAction: (SearchRecipesAction) -> Unit,
     modifier: Modifier = Modifier,
-    // 일회성 이벤트 -> 스낵바 표시는 Screen 내부에서 처리
-    event: Flow<SearchRecipesEvent> = emptyFlow(),
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
-    val snackbarHostState = remember { SnackbarHostState() }
-
-    LaunchedEffect(event) {
-        event.collect { event ->
-            when (event) {
-                SearchRecipesEvent.ShowFilterAppliedMessage -> snackbarHostState.showSnackbar("필터가 적용되었습니다")
-                SearchRecipesEvent.ShowFilterCanceledMessage -> snackbarHostState.showSnackbar("필터가 취소되었습니다")
-                SearchRecipesEvent.BackButtonClick -> Unit // 화면 이동은 Root가 처리
-            }
-        }
-    }
-
     Scaffold(
         modifier = modifier,
         snackbarHost = { AppSnackbarHost(hostState = snackbarHostState) },
@@ -133,13 +75,10 @@ fun SearchRecipesScreen(
 
 @Composable
 private fun SearchRecipesContent(
-    state: SearchUiState,
+    state: SearchRecipesState,
     onAction: (SearchRecipesAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // 검색어가 있으면 Search Result, 없으면 Recent Search
-    val isSearching = state.query.isNotBlank()
-
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -157,7 +96,7 @@ private fun SearchRecipesContent(
                 modifier = Modifier
                     .align(Alignment.CenterStart)
                     .size(20.dp)
-                    .clickable { onAction(SearchRecipesAction.BackClick) },
+                    .clickable { onAction(SearchRecipesAction.OnBackClick) },
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = "뒤로가기",
                 tint = AppColors.black1,
@@ -178,7 +117,7 @@ private fun SearchRecipesContent(
             SearchField(
                 modifier = Modifier.weight(1f),
                 value = state.query,
-                onValueChange = { onAction(SearchRecipesAction.SearchKeywordChanged(it)) },
+                onValueChange = { onAction(SearchRecipesAction.OnQueryChange(it)) },
             )
             Spacer(modifier = Modifier.width(20.dp))
             Box(
@@ -188,7 +127,7 @@ private fun SearchRecipesContent(
                         color = AppColors.primary100,
                         shape = RoundedCornerShape(10.dp),
                     )
-                    .clickable { onAction(SearchRecipesAction.FilterClick) },
+                    .clickable { onAction(SearchRecipesAction.OnFilterClick) },
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -208,13 +147,13 @@ private fun SearchRecipesContent(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(
-                text = if (isSearching) "Search Result" else "Recent Search",
+                text = if (state.isSearching) "Search Result" else "Recent Search",
                 color = AppColors.black1,
                 style = AppTextStyles.normalTextBold,
             )
             // 결과 개수는 검색 성공했을 때만
             val result = state.result
-            if (isSearching && result is SearchResult.Success) {
+            if (state.isSearching && result is SearchResult.Success) {
                 Text(
                     text = "${result.recipes.size} results",
                     color = AppColors.gray3,
@@ -237,7 +176,7 @@ private fun SearchRecipesContent(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = result.message,
+                    text = result.message.asString(),
                     color = AppColors.gray3,
                     style = AppTextStyles.normalTextRegular,
                 )
@@ -289,7 +228,7 @@ private val previewRecipes = List(6) { index ->
 @Composable
 private fun SearchRecipesScreenPreview() {
     SearchRecipesScreen(
-        state = SearchUiState(result = SearchResult.Success(previewRecipes)),
+        state = SearchRecipesState(result = SearchResult.Success(previewRecipes)),
         onAction = {},
     )
 }
@@ -300,14 +239,14 @@ private fun SearchRecipesScreenResultPreview() {
     var query by remember { mutableStateOf("ribs") }
 
     SearchRecipesScreen(
-        state = SearchUiState(
+        state = SearchRecipesState(
             query = query,
             result = SearchResult.Success(
                 previewRecipes.filter { it.name.contains(query, ignoreCase = true) },
             ),
         ),
         onAction = { action ->
-            if (action is SearchRecipesAction.SearchKeywordChanged) query = action.query
+            if (action is SearchRecipesAction.OnQueryChange) query = action.query
         },
     )
 }
@@ -316,10 +255,15 @@ private fun SearchRecipesScreenResultPreview() {
 @Preview(showBackground = true, name = "Snackbar")
 @Composable
 private fun SearchRecipesScreenSnackbarPreview() {
+    val snackbarHostState = remember { SnackbarHostState() }
+    LaunchedEffect(Unit) {
+        snackbarHostState.showSnackbar("필터가 적용되었습니다")
+    }
+
     SearchRecipesScreen(
-        state = SearchUiState(result = SearchResult.Success(previewRecipes)),
+        state = SearchRecipesState(result = SearchResult.Success(previewRecipes)),
         onAction = {},
-        event = flowOf(SearchRecipesEvent.ShowFilterAppliedMessage),
+        snackbarHostState = snackbarHostState,
     )
 }
 
@@ -327,7 +271,7 @@ private fun SearchRecipesScreenSnackbarPreview() {
 @Composable
 private fun SearchRecipesScreenLoadingPreview() {
     SearchRecipesScreen(
-        state = SearchUiState(result = SearchResult.Loading),
+        state = SearchRecipesState(result = SearchResult.Loading),
         onAction = {},
     )
 }
@@ -336,7 +280,7 @@ private fun SearchRecipesScreenLoadingPreview() {
 @Composable
 private fun SearchRecipesScreenErrorPreview() {
     SearchRecipesScreen(
-        state = SearchUiState(result = SearchResult.Error("서버 문제")),
+        state = SearchRecipesState(result = SearchResult.Error(UiText.StringResource(R.string.error_server))),
         onAction = {},
     )
 }

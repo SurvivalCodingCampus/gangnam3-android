@@ -1,6 +1,6 @@
 package com.suwonsmartapp.recipeapp.recipe.data.repositories
 
-import com.suwonsmartapp.recipeapp.core.network.Result
+import com.suwonsmartapp.recipeapp.core.domain.Result
 import com.suwonsmartapp.recipeapp.recipe.data.datasources.FakeRecipeDataSource
 import com.suwonsmartapp.recipeapp.recipe.domain.entities.Recipe
 import com.suwonsmartapp.recipeapp.recipe.domain.repositories.BookmarkRepository
@@ -41,6 +41,6 @@ class FakeBookmarkRepository(
 
 // FakeRecipeDataSource의 레시피 중 원하는 id만 골라서 만들어줌 (테스트 준비용)
 fun testRecipes(vararg ids: Long): List<Recipe> = runBlocking {
-    val all = (RecipeRepositoryImpl(FakeRecipeDataSource()).getRecipes() as Result.Success).value
+    val all = (RemoteRecipeRepository(FakeRecipeDataSource()).getRecipes() as Result.Success).data
     ids.map { id -> all.first { it.id == id } }
 }

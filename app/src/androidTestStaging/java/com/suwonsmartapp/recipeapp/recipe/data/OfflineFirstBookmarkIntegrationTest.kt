@@ -2,8 +2,8 @@ package com.suwonsmartapp.recipeapp.recipe.data
 
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import com.suwonsmartapp.recipeapp.core.network.NetworkError
-import com.suwonsmartapp.recipeapp.core.network.Result
+import com.suwonsmartapp.recipeapp.core.domain.DataError
+import com.suwonsmartapp.recipeapp.core.domain.Result
 import com.suwonsmartapp.recipeapp.core.network.StatusCode
 import com.suwonsmartapp.recipeapp.core.sync.SyncRequester
 import com.suwonsmartapp.recipeapp.recipe.data.datasources.FakeBookmarkDataSource
@@ -12,7 +12,8 @@ import com.suwonsmartapp.recipeapp.recipe.data.local.BookmarkDao
 import com.suwonsmartapp.recipeapp.recipe.data.local.RecipeDatabase
 import com.suwonsmartapp.recipeapp.recipe.data.mappers.toDto
 import com.suwonsmartapp.recipeapp.recipe.data.repositories.OfflineFirstBookmarkRepository
-import com.suwonsmartapp.recipeapp.recipe.data.repositories.RecipeRepositoryImpl
+import com.suwonsmartapp.recipeapp.recipe.data.repositories.RemoteRecipeRepository
+import com.suwonsmartapp.recipeapp.recipe.domain.usecases.GetRecipeUseCase
 import com.suwonsmartapp.recipeapp.recipe.domain.usecases.GetSavedRecipesUseCase
 import com.suwonsmartapp.recipeapp.recipe.domain.usecases.ToggleBookmarkUseCase
 import kotlinx.coroutines.async
@@ -35,7 +36,7 @@ class OfflineFirstBookmarkIntegrationTest {
     private lateinit var bookmarkDao: BookmarkDao
     private lateinit var server: FakeBookmarkDataSource
     private lateinit var bookmarkRepository: OfflineFirstBookmarkRepository
-    private val recipeRepository = RecipeRepositoryImpl(FakeRecipeDataSource())
+    private val recipeRepository = RemoteRecipeRepository(FakeRecipeDataSource())
     private lateinit var getSavedRecipes: GetSavedRecipesUseCase
     private lateinit var toggleBookmark: ToggleBookmarkUseCase
 
@@ -58,7 +59,7 @@ class OfflineFirstBookmarkIntegrationTest {
             syncRequester = SyncRequester { syncRequestCount++ },
         )
         getSavedRecipes = GetSavedRecipesUseCase(bookmarkRepository)
-        toggleBookmark = ToggleBookmarkUseCase(bookmarkRepository, recipeRepository)
+        toggleBookmark = ToggleBookmarkUseCase(bookmarkRepository, GetRecipeUseCase(recipeRepository))
     }
 
     @AfterEach
@@ -75,7 +76,7 @@ class OfflineFirstBookmarkIntegrationTest {
     }
 
     // Flow에서 지금 목록 하나만 꺼내서 id로 봄
-    private suspend fun savedIds() = getSavedRecipes().first().map { it.id }
+    private suspend fun savedIds() = getSavedRecipes.execute().first().map { it.id }
 
     // 서버를 직접 조회 (확인하려고 잠깐 온라인으로 바꿨다가 원래대로)
     private suspend fun serverIds(): Set<Long> {
@@ -98,19 +99,19 @@ class OfflineFirstBookmarkIntegrationTest {
     @Test
     fun 북마크하면_구독_중인_Flow로_새_목록이_온다() = runTest {
         // 먼저 구독해두고 (비어있지 않은 목록이 올 때까지 기다림)
-        val nextList = async { getSavedRecipes().first { it.isNotEmpty() } }
+        val nextList = async { getSavedRecipes.execute().first { it.isNotEmpty() } }
 
-        toggleBookmark(1L)
+        toggleBookmark.execute(1L)
 
         assertEquals(listOf(1L), nextList.await().map { it.id })
     }
 
     @Test
     fun 저장된_레시피는_원본과_내용이_같다() = runTest {
-        toggleBookmark(1L)
+        toggleBookmark.execute(1L)
 
-        val saved = getSavedRecipes().first().single()
-        val original = (recipeRepository.getRecipes() as Result.Success).value.first { it.id == 1L }
+        val saved = getSavedRecipes.execute().first().single()
+        val original = (recipeRepository.getRecipes() as Result.Success).data.first { it.id == 1L }
 
         // 이름, 셰프, 재료 목록까지 전부 같아야 함
         assertEquals(original, saved)
@@ -118,8 +119,8 @@ class OfflineFirstBookmarkIntegrationTest {
 
     @Test
     fun 카테고리로_저장된_레시피를_걸러서_가져온다() = runTest {
-        toggleBookmark(1L) // Indian
-        toggleBookmark(3L) // Chinese
+        toggleBookmark.execute(1L) // Indian
+        toggleBookmark.execute(3L) // Chinese
 
         // 대소문자가 달라도 찾아짐
         val recipes = bookmarkRepository.getBookmarkedRecipes(category = "chinese").first()
@@ -129,9 +130,9 @@ class OfflineFirstBookmarkIntegrationTest {
 
     @Test
     fun 없는_레시피를_북마크하면_에러가_나고_저장되지_않는다() = runTest {
-        val result = toggleBookmark(999L)
+        val result = toggleBookmark.execute(999L)
 
-        assertEquals(Result.Error(NetworkError.NULL_DATA_ERR), result)
+        assertEquals(Result.Error(DataError.Network.NOT_FOUND), result)
         assertEquals(emptyList<Long>(), savedIds())
     }
 
@@ -139,7 +140,7 @@ class OfflineFirstBookmarkIntegrationTest {
 
     @Test
     fun 북마크하면_Room에_먼저_저장되고_동기화를_요청한다() = runTest {
-        toggleBookmark(1L)
+        toggleBookmark.execute(1L)
 
         assertEquals(listOf(1L), savedIds())
         assertEquals(setOf(1L), unsyncedIds()) // 서버에는 아직 안 보냄
@@ -149,10 +150,10 @@ class OfflineFirstBookmarkIntegrationTest {
 
     @Test
     fun 해제하면_목록에서_바로_빠지고_동기화를_요청한다() = runTest {
-        toggleBookmark(1L)
+        toggleBookmark.execute(1L)
         bookmarkRepository.sync()
 
-        toggleBookmark(1L)
+        toggleBookmark.execute(1L)
 
         assertEquals(emptyList<Long>(), savedIds())
         assertEquals(setOf(1L), unsyncedIds()) // 삭제 대기
@@ -164,11 +165,11 @@ class OfflineFirstBookmarkIntegrationTest {
 
     @Test
     fun 동기화하면_대기_중인_추가와_해제를_서버로_보낸다() = runTest {
-        toggleBookmark(1L)
-        toggleBookmark(2L)
+        toggleBookmark.execute(1L)
+        toggleBookmark.execute(2L)
         bookmarkRepository.sync()
-        toggleBookmark(1L) // 해제
-        toggleBookmark(3L) // 추가
+        toggleBookmark.execute(1L) // 해제
+        toggleBookmark.execute(3L) // 추가
 
         val isSuccess = bookmarkRepository.sync()
 
@@ -181,7 +182,7 @@ class OfflineFirstBookmarkIntegrationTest {
     @Test
     fun 오프라인이면_동기화가_실패하고_Room은_그대로_남는다() = runTest {
         goOffline()
-        toggleBookmark(1L)
+        toggleBookmark.execute(1L)
 
         val isSuccess = bookmarkRepository.sync()
 
@@ -193,7 +194,7 @@ class OfflineFirstBookmarkIntegrationTest {
     @Test
     fun 오프라인에서_바꾼_것은_온라인이_되면_서버로_간다() = runTest {
         goOffline()
-        toggleBookmark(1L)
+        toggleBookmark.execute(1L)
         bookmarkRepository.sync() // 실패
 
         goOnline()
@@ -216,7 +217,7 @@ class OfflineFirstBookmarkIntegrationTest {
 
     @Test
     fun 동기화하면_서버에서_해제된_북마크를_Room에서도_지운다() = runTest {
-        toggleBookmark(1L)
+        toggleBookmark.execute(1L)
         bookmarkRepository.sync()
 
         // 다른 기기에서 해제한 상황
@@ -228,5 +229,5 @@ class OfflineFirstBookmarkIntegrationTest {
 
     // 테스트용: id로 레시피 DTO 찾기 (서버에 직접 넣을 때 씀)
     private suspend fun recipeDto(id: Long) =
-        (recipeRepository.getRecipes() as Result.Success).value.first { it.id == id }.toDto()
+        (recipeRepository.getRecipes() as Result.Success).data.first { it.id == id }.toDto()
 }

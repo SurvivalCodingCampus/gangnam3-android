@@ -14,55 +14,25 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.koin.androidx.compose.koinViewModel
+import com.suwonsmartapp.recipeapp.R
 import com.suwonsmartapp.recipeapp.auth.presentation.component.SocialSignInSection
 import com.suwonsmartapp.recipeapp.core.presentation.component.button.AppButton
 import com.suwonsmartapp.recipeapp.core.presentation.component.input.InputField
 import com.suwonsmartapp.recipeapp.core.presentation.theme.AppColors
 import com.suwonsmartapp.recipeapp.core.presentation.theme.AppTextStyles
+import com.suwonsmartapp.recipeapp.core.presentation.util.UiText
 
-// ViewModel과 연결하는 Root (상태를 가진 쪽)
-@Composable
-fun SignInScreenRoot(
-    onSignInSuccess: () -> Unit,
-    onSignUpClick: () -> Unit,
-    viewModel: SignInScreenViewModel = koinViewModel(),
-) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
-
-    SignInScreen(
-        email = state.email,
-        password = state.password,
-        errorMessage = state.errorMessage,
-        onEmailChange = { viewModel.onEmailChange(it) },
-        onPasswordChange = { viewModel.onPasswordChange(it) },
-        onForgotPasswordClick = {},
-        onSignInClick = { viewModel.signIn(onSuccess = onSignInSuccess) },
-        onGoogleClick = {},
-        onFacebookClick = {},
-        onSignUpClick = onSignUpClick,
-    )
-}
-
+// state + onAction만 받는 Screen (Preview 가능)
 @Composable
 fun SignInScreen(
-    email: String,
-    password: String,
-    errorMessage: String?,
-    onEmailChange: (String) -> Unit,
-    onPasswordChange: (String) -> Unit,
-    onForgotPasswordClick: () -> Unit,
-    onSignInClick: () -> Unit,
-    onGoogleClick: () -> Unit,
-    onFacebookClick: () -> Unit,
-    onSignUpClick: () -> Unit,
+    state: SignInState,
+    onAction: (SignInAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -100,26 +70,26 @@ fun SignInScreen(
             InputField(
                 label = "Email",
                 placeholder = "Enter Email",
-                value = email,
-                onValueChange = onEmailChange,
+                value = state.email,
+                onValueChange = { onAction(SignInAction.OnEmailChange(it)) },
             )
             InputField(
                 label = "Password",
                 placeholder = "Enter Password",
-                value = password,
+                value = state.password,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                onValueChange = onPasswordChange,
+                onValueChange = { onAction(SignInAction.OnPasswordChange(it)) },
             )
         }
 
         // 로그인 실패 문구
-        if (errorMessage != null) {
+        if (state.error != null) {
             Text(
                 modifier = Modifier.padding(
                     top = 10.dp,
                     start = 10.dp,
                 ),
-                text = errorMessage,
+                text = state.error.asString(),
                 color = AppColors.warning,
                 style = AppTextStyles.smallerTextRegular,
             )
@@ -133,7 +103,7 @@ fun SignInScreen(
                     start = 10.dp,
                     bottom = 25.dp,
                 )
-                .clickable(onClick = onForgotPasswordClick),
+                .clickable { onAction(SignInAction.OnForgotPasswordClick) },
             text = "Forgot Password?",
             color = AppColors.secondary100,
             style = AppTextStyles.smallerTextRegular,
@@ -142,14 +112,14 @@ fun SignInScreen(
         // 로그인 버튼
         AppButton(
             text = "Sign In",
-            onClick = onSignInClick,
+            onClick = { onAction(SignInAction.OnSignInClick) },
         )
 
         // Or Sign in With + 소셜 버튼
         SocialSignInSection(
             modifier = Modifier.padding(top = 20.dp),
-            onGoogleClick = onGoogleClick,
-            onFacebookClick = onFacebookClick,
+            onGoogleClick = { onAction(SignInAction.OnGoogleClick) },
+            onFacebookClick = { onAction(SignInAction.OnFacebookClick) },
         )
 
         // 회원가입
@@ -165,7 +135,7 @@ fun SignInScreen(
                 style = AppTextStyles.smallerTextBold,
             )
             Text(
-                modifier = Modifier.clickable(onClick = onSignUpClick),
+                modifier = Modifier.clickable { onAction(SignInAction.OnSignUpClick) },
                 text = "Sign up",
                 color = AppColors.secondary100,
                 style = AppTextStyles.smallerTextBold,
@@ -174,41 +144,34 @@ fun SignInScreen(
     }
 }
 
+// 인터랙티브 모드에서 입력해볼 수 있게 remember로 상태를 들고 있음
 @Preview(showBackground = true)
 @Composable
 private fun SignInScreenPreview() {
-    var email by rememberSaveable { mutableStateOf("") }
-    var password by rememberSaveable { mutableStateOf("") }
+    var state by remember { mutableStateOf(SignInState()) }
 
     SignInScreen(
-        email = email,
-        password = password,
-        errorMessage = null,
-        onEmailChange = { email = it },
-        onPasswordChange = { password = it },
-        onForgotPasswordClick = {},
-        onSignInClick = {},
-        onGoogleClick = {},
-        onFacebookClick = {},
-        onSignUpClick = {},
+        state = state,
+        onAction = { action ->
+            when (action) {
+                is SignInAction.OnEmailChange -> state = state.copy(email = action.email)
+                is SignInAction.OnPasswordChange -> state = state.copy(password = action.password)
+                else -> Unit
+            }
+        },
     )
 }
-
 
 // 비밀번호 틀렸을 때 (에러 문구 표시)
 @Preview(showBackground = true)
 @Composable
 private fun SignInScreenErrorPreview() {
     SignInScreen(
-        email = "qwer",
-        password = "0000",
-        errorMessage = "Email or password is incorrect",
-        onEmailChange = {},
-        onPasswordChange = {},
-        onForgotPasswordClick = {},
-        onSignInClick = {},
-        onGoogleClick = {},
-        onFacebookClick = {},
-        onSignUpClick = {},
+        state = SignInState(
+            email = "test@test.com",
+            password = "1234",
+            error = UiText.StringResource(R.string.sign_in_invalid_credentials),
+        ),
+        onAction = {},
     )
 }

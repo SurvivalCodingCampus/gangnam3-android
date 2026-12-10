@@ -37,47 +37,26 @@ import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.koin.androidx.compose.koinViewModel
 import coil3.compose.AsyncImage
+import com.suwonsmartapp.recipeapp.R
 import com.suwonsmartapp.recipeapp.core.presentation.component.input.SearchField
 import com.suwonsmartapp.recipeapp.core.presentation.component.tab.Tabs
 import com.suwonsmartapp.recipeapp.core.presentation.theme.AppColors
 import com.suwonsmartapp.recipeapp.core.presentation.theme.AppTextStyles
+import com.suwonsmartapp.recipeapp.core.presentation.util.UiText
 import com.suwonsmartapp.recipeapp.profile.domain.entities.User
 import com.suwonsmartapp.recipeapp.recipe.domain.entities.Recipe
 import com.suwonsmartapp.recipeapp.recipe.presentation.component.DishCard
 import com.suwonsmartapp.recipeapp.recipe.presentation.model.FilterCategory
-import kotlin.collections.setOf
 
 // 카드 높이 (Figma: Dishes 231) — 로딩/에러 때도 같은 자리를 차지하게
 private val DishRowHeight = 231.dp
 
-// ViewModel과 연결하는 Root (상태를 가진 쪽)
-@Composable
-fun HomeScreenRoot(
-    onSearchClick: () -> Unit,
-    viewModel: HomeScreenViewModel = koinViewModel(),
-) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
-
-    HomeScreen(
-        state = state,
-        onSearchClick = onSearchClick,
-        onFilterClick = {},
-        onSelectCategory = { category -> viewModel.onSelectCategory(category) },
-        onBookmarkClick = { recipe -> viewModel.onBookmarkClick(recipe) },
-    )
-}
-
-// 화면만 그리는 Screen (상태 없음)
+// state + onAction만 받는 Screen (Preview 가능)
 @Composable
 fun HomeScreen(
-    state: HomeUiState,
-    onSearchClick: () -> Unit,
-    onFilterClick: () -> Unit,
-    onSelectCategory: (FilterCategory) -> Unit,
-    onBookmarkClick: (Recipe) -> Unit,
+    state: HomeState,
+    onAction: (HomeAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -131,7 +110,6 @@ fun HomeScreen(
             Spacer(modifier = Modifier.height(30.dp))
 
             // 검색창 + 필터 버튼
-            // 검색창 + 필터 버튼ㅇ
             Row(
                 modifier = Modifier.padding(horizontal = 30.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -147,7 +125,7 @@ fun HomeScreen(
                         modifier = Modifier
                             .matchParentSize()
                             .clip(RoundedCornerShape(10.dp))
-                            .clickable(onClick = onSearchClick),
+                            .clickable { onAction(HomeAction.OnSearchClick) },
                     )
                 }
                 Spacer(modifier = Modifier.width(20.dp))
@@ -158,7 +136,7 @@ fun HomeScreen(
                             color = AppColors.primary100,
                             shape = RoundedCornerShape(10.dp),
                         )
-                        .clickable(onClick = onFilterClick),
+                        .clickable { onAction(HomeAction.OnFilterClick) },
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
@@ -174,7 +152,7 @@ fun HomeScreen(
             // 카테고리 탭 (가로 스크롤)
             CategoryTabs(
                 selectedCategory = state.selectedCategory,
-                onSelectCategory = onSelectCategory,
+                onSelectCategory = { onAction(HomeAction.OnCategorySelect(it)) },
             )
             Spacer(modifier = Modifier.height(25.dp))
 
@@ -196,7 +174,7 @@ fun HomeScreen(
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        text = result.message,
+                        text = result.message.asString(),
                         color = AppColors.gray3,
                         style = AppTextStyles.normalTextRegular,
                     )
@@ -204,8 +182,8 @@ fun HomeScreen(
 
                 is HomeResult.Success -> DishRow(
                     recipes = result.recipes,
-                    unbookmarkedIds = state.unbookmarkedIds,
-                    onBookmarkClick = onBookmarkClick,
+                    isBookmarked = { recipe -> state.isBookmarked(recipe.id) },
+                    onBookmarkClick = { recipe -> onAction(HomeAction.OnBookmarkClick(recipe.id)) },
                 )
             }
         }
@@ -242,7 +220,7 @@ private fun CategoryTabs(
 @Composable
 private fun DishRow(
     recipes: List<Recipe>,
-    unbookmarkedIds: Set<Long>,
+    isBookmarked: (Recipe) -> Boolean,
     onBookmarkClick: (Recipe) -> Unit,
 ) {
     if (recipes.isEmpty()) {
@@ -271,7 +249,7 @@ private fun DishRow(
         ) { recipe ->
             DishCard(
                 recipe = recipe,
-                isBookmarked = recipe.id !in unbookmarkedIds,
+                isBookmarked = isBookmarked(recipe),
                 onBookmarkClick = { onBookmarkClick(recipe) },
             )
         }
@@ -307,7 +285,7 @@ private fun HomeScreenPreview() {
 
     var state by remember {
         mutableStateOf(
-            HomeUiState(
+            HomeState(
                 user = previewUser,
                 result = HomeResult.Success(previewRecipes),
             )
@@ -315,14 +293,17 @@ private fun HomeScreenPreview() {
     }
     HomeScreen(
         state = state,
-        onSearchClick = {},
-        onFilterClick = {},
-        onSelectCategory = { state = state.copy(selectedCategory = it) },
-        onBookmarkClick = { recipe ->
-            val ids = state.unbookmarkedIds
-            state = state.copy(
-                unbookmarkedIds = if (recipe.id in ids) ids - recipe.id else ids + recipe.id,
-            )
+        onAction = { action ->
+            when (action) {
+                is HomeAction.OnCategorySelect -> state = state.copy(selectedCategory = action.category)
+                is HomeAction.OnBookmarkClick -> {
+                    val ids = state.unbookmarkedIds
+                    state = state.copy(
+                        unbookmarkedIds = if (action.recipeId in ids) ids - action.recipeId else ids + action.recipeId,
+                    )
+                }
+                else -> Unit
+            }
         },
     )
 }
@@ -331,11 +312,8 @@ private fun HomeScreenPreview() {
 @Composable
 private fun HomeScreenLoadingPreview() {
     HomeScreen(
-        state = HomeUiState(user = previewUser, result = HomeResult.Loading),
-        onSearchClick = {},
-        onFilterClick = {},
-        onSelectCategory = {},
-        onBookmarkClick = {},
+        state = HomeState(user = previewUser, result = HomeResult.Loading),
+        onAction = {},
     )
 }
 
@@ -343,10 +321,7 @@ private fun HomeScreenLoadingPreview() {
 @Composable
 private fun HomeScreenErrorPreview() {
     HomeScreen(
-        state = HomeUiState(user = previewUser, result = HomeResult.Error("서버 문제")),
-        onSearchClick = {},
-        onFilterClick = {},
-        onSelectCategory = {},
-        onBookmarkClick = {},
+        state = HomeState(user = previewUser, result = HomeResult.Error(UiText.StringResource(R.string.error_server))),
+        onAction = {},
     )
 }
