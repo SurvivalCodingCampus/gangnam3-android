@@ -17,3 +17,4 @@ local.properties
 .idea/
 .claude/settings.local.json
 
+hosting/.firebase/
