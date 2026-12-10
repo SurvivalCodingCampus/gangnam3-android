@@ -18,3 +18,4 @@ local.properties
 .claude/settings.local.json
 
 hosting/.firebase/
+.claude/skills/
