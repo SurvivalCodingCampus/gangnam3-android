@@ -22,15 +22,35 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // 환경별 설정
+    // - dev     : Fake 레포지토리 (서버 없이 UI 개발)
+    // - staging : 로컬 서버 (Docker의 recipeserver + 로컬 DB)
+    // - prod    : 실제 서버 (지금은 로컬 서버, 나중에 BASE_URL만 교체)
+    // 에뮬레이터에서 10.0.2.2는 개발 PC의 localhost를 가리킵니다.
     flavorDimensions += "environment"
     productFlavors {
         create("dev") {
             dimension = "environment"
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
+            buildConfigField("boolean", "USE_FAKE_REPOSITORY", "true")
+            buildConfigField("String", "BASE_URL", "\"\"")
+            manifestPlaceholders["usesCleartextTraffic"] = "false"
+        }
+        create("staging") {
+            dimension = "environment"
+            applicationIdSuffix = ".staging"
+            versionNameSuffix = "-staging"
+            buildConfigField("boolean", "USE_FAKE_REPOSITORY", "false")
+            buildConfigField("String", "BASE_URL", "\"http://10.0.2.2:8080\"")
+            manifestPlaceholders["usesCleartextTraffic"] = "true"
         }
         create("prod") {
             dimension = "environment"
+            buildConfigField("boolean", "USE_FAKE_REPOSITORY", "false")
+            // TODO: 실제 서버가 준비되면 https 주소로 바꾸고 usesCleartextTraffic를 false로 변경
+            buildConfigField("String", "BASE_URL", "\"http://10.0.2.2:8080\"")
+            manifestPlaceholders["usesCleartextTraffic"] = "true"
         }
     }
 
@@ -48,6 +68,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

@@ -28,6 +28,7 @@ class HomeViewModelTest {
 
     private val fakeRepository = object : RecipeRepository {
         override suspend fun getRecipes(): List<Recipe> = recipes
+        override suspend fun getRecipe(id: String): Recipe? = recipes.firstOrNull { it.id == id }
     }
 
     @get:Rule

@@ -35,6 +35,8 @@ class GetSavedRecipesUseCaseTest {
                 override suspend fun getRecipes(): List<Recipe> {
                     throw Exception()
                 }
+
+                override suspend fun getRecipe(id: String): Recipe? = null
             }
         )
 

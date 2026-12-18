@@ -326,4 +326,7 @@ class FakeRecipeRepository : RecipeRepository {
             )
         }
     }
+
+    override suspend fun getRecipe(id: String): Recipe? =
+        getRecipes().firstOrNull { it.id == id }
 }

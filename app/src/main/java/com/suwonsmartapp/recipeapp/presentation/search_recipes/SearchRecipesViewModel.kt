@@ -1,5 +1,6 @@
 package com.suwonsmartapp.recipeapp.presentation.search_recipes
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
@@ -7,6 +8,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.suwonsmartapp.recipeapp.RecipeApplication
 import com.suwonsmartapp.recipeapp.domain.repository.RecipeRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -71,13 +73,21 @@ class SearchRecipesViewModel(
 
     private suspend fun loadRecipes() {
         _state.update { it.copy(isLoading = true) }
-        val recipes = recipeRepository.getRecipes()
-        _state.update {
-            it.copy(
-                recipes = recipes,
-                filteredRecipes = recipes,
-                isLoading = false,
-            )
+        try {
+            val recipes = recipeRepository.getRecipes()
+            _state.update {
+                it.copy(
+                    recipes = recipes,
+                    filteredRecipes = recipes,
+                    isLoading = false,
+                )
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // 서버 연결 실패 등 네트워크 오류로 앱이 죽지 않도록 처리
+            Log.e("SearchRecipesViewModel", "레시피 로드 실패", e)
+            _state.update { it.copy(isLoading = false) }
         }
     }
 

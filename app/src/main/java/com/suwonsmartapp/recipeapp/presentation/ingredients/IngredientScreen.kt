@@ -30,12 +30,20 @@ import com.suwonsmartapp.recipeapp.domain.model.Recipe
 import com.suwonsmartapp.recipeapp.presentation.component.items.IngredientItem
 import com.suwonsmartapp.recipeapp.ui.AppColors
 import com.suwonsmartapp.recipeapp.ui.AppTextStyles
+import kotlinx.coroutines.CancellationException
 
 @Composable
 fun IngredientRoot(recipeId: String, onBackClick: () -> Unit) {
     val repository = (LocalContext.current.applicationContext as RecipeApplication).recipeRepository
     val recipes by produceState<List<Recipe>?>(initialValue = null, repository, recipeId) {
-        value = repository.getRecipes()
+        value = try {
+            repository.getRecipes()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // 서버 연결 실패 시 크래시 대신 빈 목록으로 처리
+            emptyList()
+        }
     }
 
     IngredientScreen(
